@@ -9,4 +9,4 @@ build/
 *.log
 *.tmp
 DTD-Gaming-Cloudflare-Ready.zip
-*.apk
+*.apk.pages-output/
