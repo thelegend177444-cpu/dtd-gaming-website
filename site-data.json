@@ -1,0 +1,120 @@
+{
+  "_comment": "ALL release data for nexora-download lives here. See SITE-README.md. Sizes are bytes, sha256 is lowercase hex of the exact file. hosted = 'site' (file sits on this site, under 25 MiB) or 'gofile' (too big for the site host).",
+  "updated": "2026-12-05",
+  "nexora": {
+    "android": {
+      "version": "4.0.6",
+      "versionCode": 21,
+      "file": "NEXORA.apk",
+      "url": "https://nexora-download.sites.tab.bot/NEXORA.apk",
+      "hosted": "site",
+      "size": 17296439,
+      "sha256": "0af8da79a490b97d1975f502a11f9076f3ea95aeca2577826f5f367e17fa4eea",
+      "needs": "Android 7+"
+    },
+    "windows": {
+      "version": "4.0.5",
+      "file": "NEXORA-4.0.5-Setup-win-x64.exe",
+      "url": "https://gofile.io/d/62HBz7WQ",
+      "hosted": "gofile",
+      "size": 79588658,
+      "sha256": "fc844ee6148f18dc33db4371f92d6d82ee79708609fd06f67e28259c09ac2814",
+      "needs": "Windows 10 / 11, 64-bit"
+    },
+    "windows_zip": {
+      "version": "4.0.5",
+      "file": "NEXORA-4.0.5-Setup-win-x64.zip",
+      "url": "https://gofile.io/d/eHAmBWA0",
+      "hosted": "gofile",
+      "size": 79535585,
+      "sha256": "b96a0cc9b3dd81a2ab6e32e28a0cd11f045a2c0570a11f781f48f1f4f29d242e",
+      "needs": "Windows 10 / 11, 64-bit"
+    },
+    "mac": {
+      "version": "4.0.5",
+      "file": "NEXORA-4.0.5-mac-x64.zip",
+      "url": "https://gofile.io/d/cfmnpaw6",
+      "hosted": "gofile",
+      "size": 104469141,
+      "sha256": "6fb72e467d8675513e2f7bbdceb3ff0b8aebd6661deea4fe48be5f600a5d40f0",
+      "needs": "Intel Mac (x64), macOS 11+"
+    },
+    "whatsnew": {
+      "version": "4.0.6",
+      "ne": [
+        "Parties tab मा Payment In र Payment Out थपियो, र हरेक पार्टीमा sale र purchase bill बटन।",
+        "Payment को लाइन थिच्दा receipt खुल्छ।",
+        "Home मा Add Party शर्टकट।"
+      ],
+      "en": [
+        "Parties tab: Payment In and Payment Out, plus sale and purchase bill buttons on each party.",
+        "Tap a payment line to open its receipt.",
+        "Home screen: Add Party shortcut."
+      ]
+    },
+    "history": [
+      {
+        "version": "4.0.3",
+        "versionCode": 18,
+        "published": "2026-11-02",
+        "android": {
+          "file": "NEXORA-4.0.3.apk",
+          "size": 17273219,
+          "sha256": "514daa94d8c8e9027b289647b36f4413da267e8afd03170f3212d71c459410e7"
+        },
+        "windows": {
+          "file": "NEXORA-4.0.3-Setup-win-x64.exe",
+          "size": 79582834,
+          "sha256": "5731f1416ad844a827b8ed461a9400ba0ac169d60a6d4814111849aa49155bd7",
+          "url": "https://gofile.io/d/MhwlyUEt"
+        },
+        "windows_zip": {
+          "file": "NEXORA-4.0.3-Setup-win-x64.zip",
+          "size": 79529822,
+          "sha256": "41a01e5c5c595f7a90a074f6519fab76c811757f290fc6203281a80a062b6a40",
+          "url": "https://gofile.io/d/Jb72kNwi"
+        },
+        "mac": {
+          "file": "NEXORA-4.0.3-mac-x64.zip",
+          "size": 104459998,
+          "sha256": "7e6d4668b8ededd611018fca0f1c799c2789a24dffc8b7b44a2fe91cb99ebe4c",
+          "url": "https://gofile.io/d/J8A4lnml"
+        }
+      }
+    ]
+  },
+  "mira": {
+    "android": {
+      "version": "1.5.0",
+      "versionCode": 9,
+      "file": "MIRA.apk",
+      "url": "https://mira-android.sites.tab.bot/MIRA.apk",
+      "hosted": "site",
+      "size": 12942741,
+      "sha256": "56164897dd5329066ed57661808c1de95585816b8d99802d8a74d652496029eb",
+      "needs": "Android 8+"
+    },
+    "windows": {
+      "version": "1.4.0",
+      "file": "MIRA-1.4.0-Setup-win-x64.exe",
+      "url": "https://gofile.io/d/XQDIMMuC",
+      "hosted": "gofile",
+      "size": 197352403,
+      "sha256": "8a299adec9f11d76d2e19036866ba5f3e31095cfdce0756386f8bd8030ec2aea",
+      "needs": "Windows 10 / 11, 64-bit"
+    },
+    "mac": {
+      "version": "1.4.0",
+      "file": "MIRA-1.4.0-mac-x64.zip",
+      "url": "https://gofile.io/d/bip4VVwV",
+      "hosted": "gofile",
+      "size": 205206047,
+      "sha256": "73ce9666629333e0bd3e057f54b06a0bc596e74a257e842f6c83e6996922a011",
+      "needs": "Intel Mac (x64)"
+    }
+  },
+  "contact": {
+    "email": "mahadevjungshahi@gmail.com",
+    "whatsapp": "9779866177444"
+  }
+}

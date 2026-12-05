@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+.wrangler/
+*.log
+*.tmp
+DTD-Gaming-Cloudflare-Ready.zip
+*.apk
