@@ -1,0 +1,37 @@
+name: Deploy DTD Gaming to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: dtdgaming-pages-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy static portal
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Prepare static site output
+        run: |
+          mkdir -p .pages-output
+          cp index.html styles.css app.js privacy.html site-data.json version.json mira-version.json _headers .pages-output/
+          cp -R img .pages-output/
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .pages-output --project-name=dtdgaming --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
