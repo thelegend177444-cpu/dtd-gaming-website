@@ -32,7 +32,7 @@ jobs:
       - name: Prepare static site output
         run: |
           mkdir -p .pages-output
-          cp index.html styles.css app.js privacy.html site-data.json version.json mira-version.json _headers .pages-output/
+          cp *.html styles.css app.js site-data.json version.json mira-version.json _headers .pages-output/
           cp -R img .pages-output/
 
       - name: Deploy to Cloudflare Pages
