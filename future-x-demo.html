@@ -62,10 +62,68 @@ footer:before,footer:after{content:"";display:inline-block;width:28px;height:1px
 @keyframes logoFloat{0%,100%{transform:perspective(220px) rotateY(-12deg) translateY(0)}50%{transform:perspective(220px) rotateY(12deg) translateY(-4px)}}@keyframes orbitA{to{transform:rotate(340deg)}}@keyframes orbitB{to{transform:rotate(-340deg)}}@keyframes flare{0%,100%{opacity:.15;transform:translateX(-18px) rotate(-16deg)}50%{opacity:.9;transform:translateX(18px) rotate(-16deg)}}@keyframes planetOrbit{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes earthFloat{0%,100%{margin-top:0}50%{margin-top:-7px}}@keyframes earthMap{to{transform:rotate(360deg)}}@keyframes earthShine{0%,100%{transform:translateX(-25%);opacity:.2}50%{transform:translateX(25%);opacity:.8}}@keyframes ctaGlow{0%,100%{box-shadow:0 0 10px #17bfff,0 0 20px #7b38ff44,inset 0 0 10px #3bbfff33}50%{box-shadow:0 0 18px #17dfff,0 0 34px #9d38ff88,inset 0 0 17px #3bbfff66}}@keyframes cardShine{0%,65%,100%{transform:translateX(-120%)}82%{transform:translateX(120%)}}
 @media(min-width:600px){.wrap{padding:0 28px}.hero{max-width:570px;margin:0 auto}.brand-emblem{height:150px}.d-logo-img{width:122px;height:108px}.planet-zone{height:250px}.earth{width:132px;height:132px}.planet-halo{width:290px;height:165px}.card{height:76px;padding:8px 12px}.card-icon,.avatar,.card-asset{width:48px;height:48px;flex-basis:48px}.card-title{font-size:11px}.pill{font-size:7px}.bottom-nav{margin-top:12px}.nav-item{font-size:9px}.nav-item .nav-ico{font-size:22px;line-height:24px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+/* Reference-faithful mobile composition: keep the original artwork and copy intact. */
+#space{display:none!important}
+body{min-height:100svh;background:#020718 url('img/og.jpg') center top/cover fixed no-repeat;overflow-x:hidden}
+body:before{opacity:.78;background-size:240px 220px}
+.wrap{width:min(100%,337px);padding:0 9px;margin:0 auto}
+header{height:38px}
+.brand-mark{width:31px;height:31px}
+.brand strong{font-size:13px}.brand small{font-size:6px;letter-spacing:2px}
+.menu{width:32px;height:30px;border-radius:8px}
+.hero{padding-top:0}
+.brand-emblem{height:111px;margin:0 auto -1px}
+.brand-emblem:before{width:202px;height:89px;border-width:2px;box-shadow:0 0 12px #16aaff,0 0 28px #086cff,inset 0 0 18px #3d9fff66}
+.brand-emblem:after{width:216px;height:66px;border-width:2px;box-shadow:0 0 12px #a34cff,0 0 25px #5b37ff}
+.d-logo-img{width:112px;height:100px;filter:drop-shadow(0 0 10px #2ebcff) drop-shadow(0 0 24px #126dff);animation:logoFloat 8s ease-in-out infinite}
+.brand-name{font-size:20px;line-height:20px;letter-spacing:1px}
+.dare{font-size:7px;letter-spacing:2.5px;margin-top:1px}
+h1{font-size:clamp(22px,7vw,25px);letter-spacing:-.7px;margin:8px 0 2px;white-space:nowrap}
+.subline{font-size:9px;margin:4px 0 0;white-space:nowrap}
+.planet-zone{height:119px;margin-top:0;overflow:visible}
+.city{height:82px;left:-9px;right:-9px;opacity:.95}
+.tower{box-shadow:0 0 11px #168dffbb}
+.earth{width:91px;height:91px;top:45%;background:
+radial-gradient(ellipse at 33% 28%,#d8ffff 0%,#77eaff 5%,transparent 21%),
+radial-gradient(ellipse at 35% 40%,#38caff 0%,#0877d8 29%,#063a91 58%,#020d35 82%);
+box-shadow:0 0 18px #1acbff,0 0 38px #087cff,0 0 72px #174cff99}
+.earth:before{inset:-6%;background:
+radial-gradient(ellipse at 35% 25%,#b8faff 0 3%,transparent 4%),
+radial-gradient(ellipse at 60% 42%,#38d5c8 0 7%,transparent 8%),
+radial-gradient(ellipse at 30% 62%,#20b9a7 0 10%,transparent 11%),
+radial-gradient(ellipse at 70% 72%,#1fc5b7 0 6%,transparent 7%),
+repeating-linear-gradient(24deg,transparent 0 9px,#56eaff66 10px,#56eaff66 11px,transparent 12px 20px);
+mask-image:radial-gradient(circle,#000 45%,transparent 73%)}
+.planet-halo{width:220px;height:112px;top:45%}
+.planet-halo:before{inset:8px -8px}
+.planet-halo:after{inset:18px -12px}
+.platform{width:94%;height:20px;bottom:1px}
+.cta{height:29px;width:82%;margin:-1px auto 10px;font-size:8px;letter-spacing:.8px;border-radius:7px}
+.cta span{font-size:14px}
+.cards{gap:6px}
+.card{height:42px;min-height:42px;padding:4px 5px;gap:5px;border-radius:7px}
+.card-asset{width:34px;height:34px;flex-basis:34px}
+.card-icon,.avatar{width:34px;height:34px;flex-basis:34px}
+.card-title{font-size:8px;line-height:1.12}
+.pill{font-size:5px;margin-top:2px;padding:2px 5px}
+.arrow{width:17px;height:17px;font-size:12px;flex:0 0 17px}
+.bottom-nav{margin:7px -3px 0;padding:4px 2px 3px}
+.nav-item{font-size:7px;gap:0}
+.nav-item .nav-ico{font-size:17px;line-height:18px}
+footer{padding:5px 0 7px;font-size:7px}
+footer:before,footer:after{width:20px;margin:0 5px}
+@media(min-width:500px){
+ .wrap{width:min(100%,337px);padding:0 9px}
+}
+@media(max-height:560px){
+ .wrap{transform-origin:top center}
+}
+
 </style>
 </head>
 <body>
-<canvas id="space" aria-hidden="true"></canvas>
+
 <div class="wrap">
 <header>
 <a class="brand" href="index.html"><img class="brand-mark" src="img/favicon-64.png" alt="DTD GROUP"><span><strong>DTD <span>GROUP</span></strong><small>DARE TO DREAM</small></span></a>
@@ -99,33 +157,5 @@ footer:before,footer:after{content:"";display:inline-block;width:28px;height:1px
 <footer>A Quality Product of DTD Group</footer>
 </main>
 </div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
-const canvas=document.querySelector('#space'),scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,0,18);
-const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,760);renderer.outputColorSpace=THREE.SRGBColorSpace;
-scene.add(new THREE.AmbientLight(0x729cff,1.15));
-const cyanLight=new THREE.PointLight(0x29cfff,5,40);cyanLight.position.set(-4,4,7);scene.add(cyanLight);
-const purpleLight=new THREE.PointLight(0x923dff,4,40);purpleLight.position.set(5,-2,4);scene.add(purpleLight);
-const emblem=new THREE.Group();emblem.position.set(0,5.5,0);scene.add(emblem);
-const shape=new THREE.Shape();shape.moveTo(-1.1,-1.3);shape.lineTo(-1.1,1.3);shape.lineTo(-.1,1.3);shape.bezierCurveTo(1.55,1.3,1.55,-1.3,-.1,-1.3);shape.closePath();
-const hole=new THREE.Path();hole.moveTo(-.62,-.78);hole.lineTo(-.62,.78);hole.lineTo(-.1,.78);hole.bezierCurveTo(.88,.78,.88,-.78,-.1,-.78);hole.closePath();shape.holes.push(hole);
-const geo=new THREE.ExtrudeGeometry(shape,{depth:.34,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.11,bevelThickness:.1});
-const metal=new THREE.MeshPhysicalMaterial({color:0x79dfff,metalness:.82,roughness:.18,clearcoat:1,clearcoatRoughness:.12,emissive:0x063c82,emissiveIntensity:.5});
-const d=new THREE.Mesh(geo,metal);emblem.add(d);
-const edge=new THREE.Mesh(new THREE.TorusGeometry(1.85,.025,10,180),new THREE.MeshBasicMaterial({color:0x18bfff}));edge.scale.set(1.65,.55,1);edge.rotation.z=-.25;emblem.add(edge);
-const edge2=new THREE.Mesh(new THREE.TorusGeometry(1.95,.018,10,180),new THREE.MeshBasicMaterial({color:0xa64cff}));edge2.scale.set(1.55,.48,1);edge2.rotation.z=.3;emblem.add(edge2);
-const earthGroup=new THREE.Group();earthGroup.position.set(0,-3.7,-.4);scene.add(earthGroup);
-const globe=new THREE.Mesh(new THREE.SphereGeometry(1.28,72,72),new THREE.MeshPhongMaterial({color:0x0757a5,emissive:0x06275b,shininess:55,specular:0x83f4ff}));
-earthGroup.add(globe);
-const grid=new THREE.Mesh(new THREE.SphereGeometry(1.295,36,28),new THREE.MeshBasicMaterial({color:0x55dfff,wireframe:true,transparent:true,opacity:.26}));earthGroup.add(grid);
-const aura=new THREE.Mesh(new THREE.SphereGeometry(1.42,48,48),new THREE.MeshBasicMaterial({color:0x168fff,transparent:true,opacity:.1,side:THREE.BackSide}));earthGroup.add(aura);
-const rings=[];for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(1.85+i*.17,.018,8,220),new THREE.MeshBasicMaterial({color:i%2?0xb34dff:0x29dfff,transparent:true,opacity:.85}));r.rotation.set(.7+i*.25,.2+i*.42,.1+i*.3);earthGroup.add(r);rings.push({mesh:r,velocity:(i%2?-.12:.16)*(0.55+i*.12)});}
-const particlesGeo=new THREE.BufferGeometry(),N=900,arr=new Float32Array(N*3);for(let i=0;i<N;i++){arr[i*3]=(Math.random()-.5)*30;arr[i*3+1]=(Math.random()-.5)*23;arr[i*3+2]=-Math.random()*24-2;}particlesGeo.setAttribute('position',new THREE.BufferAttribute(arr,3));const particles=new THREE.Points(particlesGeo,new THREE.PointsMaterial({color:0x9feaff,size:.035,transparent:true,opacity:.8}));scene.add(particles);
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0,elapsed=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000||0,.04);last=now;if(!reduced){elapsed+=dt;emblem.rotation.y=Math.sin(elapsed*.32)*.12;emblem.rotation.z=Math.sin(elapsed*.22)*.035;edge.rotation.z+=dt*.24;edge2.rotation.z-=dt*.19;d.rotation.y=Math.sin(elapsed*.45)*.08;earthGroup.rotation.y+=dt*.12;globe.rotation.y+=dt*.18;grid.rotation.y+=dt*.19; rings.forEach(x=>x.mesh.rotation.z+=dt*x.velocity);particles.rotation.y+=dt*.008;cyanLight.intensity=4.5+Math.sin(elapsed*1.4)*.7;purpleLight.intensity=3.4+Math.sin(elapsed*1.1+1)*.6;}renderer.render(scene,camera);}
-requestAnimationFrame(frame);
-addEventListener('resize',()=>{camera.aspect=innerWidth/Math.max(innerHeight,1);camera.updateProjectionMatrix();renderer.setSize(innerWidth,760);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
-</script>
+
 </body></html>
