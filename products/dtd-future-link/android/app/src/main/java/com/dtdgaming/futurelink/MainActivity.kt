@@ -1,63 +1,132 @@
 package com.dtdgaming.futurelink
 
+import android.Manifest
 import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.net.wifi.p2p.WifiP2pDevice
+import android.net.wifi.p2p.WifiP2pManager
+import android.os.Build
 import android.os.Bundle
 import android.graphics.Color
 import android.view.Gravity
-import android.widget.*
-import java.net.DatagramPacket
-import java.net.DatagramSocket
-import java.net.InetAddress
-import kotlin.concurrent.thread
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 
 class MainActivity : Activity() {
-    @Volatile private var running = false
-    private var worker: Thread? = null\n    private var multicastLock: android.net.wifi.WifiManager.MulticastLock? = null
+    private lateinit var manager: WifiP2pManager
+    private lateinit var channel: WifiP2pManager.Channel
     private lateinit var status: TextView
-    private lateinit var start: Button
-    private val port = 39871
+    private lateinit var peersView: TextView
+    private var receiverRegistered = false
+    private val permissionRequest = 4102
+
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION -> {
+                    val enabled = intent.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE, -1) == WifiP2pManager.WIFI_P2P_STATE_ENABLED
+                    status.text = if (enabled) "Wi-Fi Direct is available. Search for nearby peers." else "Turn on Wi-Fi to use Wi-Fi Direct."
+                }
+                WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION -> requestPeers()
+                WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION -> requestConnectionInfo()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(5, 11, 24)
         window.navigationBarColor = Color.rgb(5, 11, 24)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(28, 50, 28, 28); setBackgroundColor(Color.rgb(5, 11, 24)) }
-        val title = TextView(this).apply { text = "DTD FUTURE LINK"; textSize = 24f; setTextColor(Color.rgb(150, 235, 255)); gravity = Gravity.CENTER }
-        val sub = TextView(this).apply { text = "DTD GAMING · LOCAL DEVICE LINK"; textSize = 11f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER; setPadding(0, 12, 0, 40) }
-        status = TextView(this).apply { text = "Discovery is stopped. Connect this phone and your computer to the same Wi-Fi network."; textSize = 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(0, 20, 0, 30) }
-        start = Button(this).apply { text = "Start local discovery"; setOnClickListener { if (running) stopDiscovery() else startDiscovery() } }
-        val note = TextView(this).apply { text = "LOCAL NETWORK ONLY\nThis preview discovers nearby DTD desktop apps. Pairing and file transfer are not enabled yet."; textSize = 12f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER; setPadding(0, 50, 0, 0) }
-        root.addView(title); root.addView(sub); root.addView(status); root.addView(start); root.addView(note)
-        setContentView(root)
+        manager = getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
+        channel = manager.initialize(this, mainLooper, null)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(28, 42, 28, 24)
+            setBackgroundColor(Color.rgb(5, 11, 24))
+        }
+        val title = TextView(this).apply { text = "DTD FUTURE LINK"; textSize = 25f; setTextColor(Color.rgb(150, 235, 255)); gravity = Gravity.CENTER }
+        val subtitle = TextView(this).apply { text = "DTD GAMING · WI-FI DIRECT"; textSize = 12f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER; setPadding(0, 10, 0, 30) }
+        status = TextView(this).apply { text = "Ready to discover nearby Wi-Fi Direct devices."; textSize = 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(0, 18, 0, 24) }
+        val scan = Button(this).apply { text = "Find nearby devices"; setOnClickListener { ensurePermissionsAndDiscover() } }
+        peersView = TextView(this).apply { text = "No nearby devices listed yet."; textSize = 14f; setTextColor(Color.WHITE); setPadding(4, 26, 4, 20) }
+        val note = TextView(this).apply { text = "DIRECT PEER-TO-PEER · NO ROUTER OR CLOUD REQUIRED\nThis build discovers Wi-Fi Direct peers. Secure pairing and file transfer are upcoming milestones."; textSize = 12f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER; setPadding(0, 22, 0, 0) }
+        root.addView(title); root.addView(subtitle); root.addView(status); root.addView(scan); root.addView(peersView); root.addView(note)
+        setContentView(ScrollView(this).apply { addView(root) })
     }
 
-    private fun startDiscovery() {
-        if (running) return
-        running = true; start.text = "Stop discovery"; status.text = "Listening for DTD desktops on your local Wi-Fi…";\n        val wifi = applicationContext.getSystemService(WIFI_SERVICE) as android.net.wifi.WifiManager\n        multicastLock = wifi.createMulticastLock("dtd-future-link-discovery").apply { setReferenceCounted(false); acquire() }
-        worker = thread(name = "dtd-local-discovery") {
-            try {
-                DatagramSocket(port).use { socket ->
-                    socket.broadcast = true
-                    socket.soTimeout = 1000
-                    val buffer = ByteArray(1024)
-                    while (running) {
-                        try {
-                            val packet = DatagramPacket(buffer, buffer.size)
-                            socket.receive(packet)
-                            val message = String(packet.data, 0, packet.length)
-                            if (message.startsWith("DTD_FL_DISCOVER|v1|desktop|")) {
-                                val reply = "DTD_FL_DEVICE|v1|android|${android.os.Build.MODEL.replace("|", "-")}"
-                                val bytes = reply.toByteArray()
-                                socket.send(DatagramPacket(bytes, bytes.size, packet.address, packet.port))
-                                runOnUiThread { status.text = "DTD desktop discovered: ${packet.address.hostAddress}\nDiscovery response sent. Pairing is not yet enabled." }
-                            }
-                        } catch (_: java.net.SocketTimeoutException) { }
-                    }
+    override fun onResume() {
+        super.onResume()
+        val filter = IntentFilter().apply {
+            addAction(WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION)
+            addAction(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION)
+            addAction(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION)
+            addAction(WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION)
+        }
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(receiver, filter)
+        receiverRegistered = true
+    }
+
+    override fun onPause() {
+        if (receiverRegistered) { unregisterReceiver(receiver); receiverRegistered = false }
+        super.onPause()
+    }
+
+    private fun requiredPermissions(): Array<String> =
+        if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES)
+        else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+
+    private fun ensurePermissionsAndDiscover() {
+        val missing = requiredPermissions().filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), permissionRequest) else discover()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == permissionRequest && grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) discover()
+        else if (requestCode == permissionRequest) status.text = "Nearby devices permission is required for Wi-Fi Direct discovery."
+    }
+
+    @Suppress("MissingPermission")
+    private fun discover() {
+        status.text = "Searching for nearby Wi-Fi Direct peers…"
+        peersView.text = "Scanning…"
+        manager.discoverPeers(channel, object : WifiP2pManager.ActionListener {
+            override fun onSuccess() { status.text = "Wi-Fi Direct peer discovery started." }
+            override fun onFailure(reason: Int) { status.text = "Discovery could not start (code $reason). Check Wi-Fi and device support." }
+        })
+    }
+
+    @Suppress("MissingPermission")
+    private fun requestPeers() {
+        manager.requestPeers(channel) { peers ->
+            val list = peers.deviceList.toList()
+            peersView.text = if (list.isEmpty()) "No Wi-Fi Direct peers found. Keep nearby devices discoverable and scan again."
+            else list.joinToString("\n\n") { device ->
+                val state = when (device.status) {
+                    WifiP2pDevice.AVAILABLE -> "Available"
+                    WifiP2pDevice.INVITED -> "Invited"
+                    WifiP2pDevice.CONNECTED -> "Connected"
+                    WifiP2pDevice.FAILED -> "Failed"
+                    else -> "Unavailable"
                 }
-            } catch (e: Exception) { runOnUiThread { status.text = "Could not listen on local network: ${e.message}" } }
+                "${device.deviceName}\n${device.primaryDeviceType}\n$state"
+            }
+            status.text = "${list.size} Wi-Fi Direct peer(s) found."
         }
     }
 
-    private fun stopDiscovery() { running = false; worker?.interrupt(); multicastLock?.let { if (it.isHeld) it.release() }; multicastLock = null; start.text = "Start local discovery"; status.text = "Discovery stopped." }
-    override fun onDestroy() { stopDiscovery(); super.onDestroy() }
+    @Suppress("MissingPermission")
+    private fun requestConnectionInfo() {
+        manager.requestConnectionInfo(channel) { info ->
+            if (info.groupFormed) status.text = if (info.isGroupOwner) "Wi-Fi Direct group active. This phone is group owner." else "Wi-Fi Direct group active. Peer: ${info.groupOwnerAddress?.hostAddress ?: "connected"}"
+        }
+    }
 }
