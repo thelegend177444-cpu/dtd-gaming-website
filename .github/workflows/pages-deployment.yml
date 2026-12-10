@@ -34,6 +34,7 @@ jobs:
           mkdir -p .pages-output
           cp *.html styles.css app.js site-data.json version.json mira-version.json _headers .pages-output/
           cp -R img .pages-output/
+          if [ -d downloads ]; then cp -R downloads .pages-output/; fi
 
       - name: Deploy to Cloudflare Pages
         if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' }}
