@@ -28,7 +28,6 @@
     if (!item) return '';
     if (item.hosted === 'site') return l === 'ne' ? '✓ यही साइटबाट डाउनलोड' : '✓ Downloads from this site';
     if (item.hosted === 'coming') return l === 'ne' ? 'नयाँ Installer तयार हुँदैछ' : 'New installer is being prepared';
-    if (item.hosted === 'gofile') return l === 'ne' ? 'External download host' : 'External download host';
     var h = String(item.url).replace(/^https?:\/\//, '').split('/')[0];
     return l === 'ne' ? '✓ ' + h + ' बाट' : '✓ From ' + h;
   }
@@ -87,7 +86,7 @@
     for (var c = 0; c < cs.length; c++) {
       var it = get(data, cs[c].getAttribute('data-k').replace(/\.hosted$/, ''));
       cs[c].classList.remove('site', 'ext');
-      cs[c].classList.add(it && it.hosted === 'gofile' ? 'ext' : 'site'); if (it && it.hosted === 'coming') cs[c].classList.add('unavailable');
+      cs[c].classList.add(it && it.hosted === 'coming' ? 'unavailable' : 'site');
     }
   }
 
@@ -141,8 +140,8 @@
       else if (href.charAt(0) === '#') { a.removeAttribute('download'); a.removeAttribute('target'); a.removeAttribute('rel'); }
       else { a.setAttribute('download', ''); a.removeAttribute('target'); a.removeAttribute('rel'); }
       if (hint) {
-        hint.innerHTML = it && it.hosted === 'gofile'
-          ? bi('gofile.io पेज खुल्छ → फाइलमा Download थिच्नुहोस्। पहिलो पटक चेतावनी आउन सक्छ — तलको FAQ हेर्नुहोस्।', 'A gofile.io page opens → press Download on the file. You may see a warning the first time — see the FAQ below.')
+        hint.innerHTML = it && it.hosted === 'coming'
+          ? bi('नयाँ Installer तयार हुँदैछ। उपलब्ध भएपछि यहीँबाट डाउनलोड गर्नुहोस्।', 'A new installer is being prepared. Download it here when available.')
           : (it && dev === 'android' ? bi('पुरानो NEXORA माथि नै install गर्नुहोस् — सबै डाटा रहन्छ।', 'Install it over your old version — all your data stays.') : '');
         if (app === 'mira' && it && dev === 'android') hint.innerHTML = bi('पुरानो MIRA माथि नै install गर्नुहोस्।', 'Install it over your old MIRA.');
       }
