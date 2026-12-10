@@ -76,7 +76,7 @@ final class LinkServer: ObservableObject {
             guard let header = String(data: headerData, encoding: .utf8) else {
                 respond(connection, code: 400, message: "Bad request"); return
             }
-            let lines = header.components(separatedBy: "\\r\\n")
+            let lines = header.components(separatedBy: "\r\n")
             let requestLine = lines.first ?? ""
             let token = lines.first(where: { $0.lowercased().hasPrefix("x-dtd-pair-code:") })?
                 .split(separator: ":", maxSplits: 1).last.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
