@@ -26,10 +26,12 @@ jobs:
       - name: Assemble debug APK
         working-directory: projects/dtd-link/android
         run: gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
         with:
           name: dtd-link-android-debug
           path: projects/dtd-link/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
   macos:
     runs-on: macos-14
@@ -37,4 +39,30 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build macOS app
         working-directory: projects/dtd-link/macos
-        run: swift build -v
+        run: swift build -c release
+      - name: Package macOS app bundle
+        working-directory: projects/dtd-link/macos
+        run: |
+          APP="$RUNNER_TEMP/DTD LINK.app"
+          mkdir -p "$APP/Contents/MacOS"
+          cp .build/release/DTDLink "$APP/Contents/MacOS/DTDLink"
+          cat > "$APP/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CFBundleName</key><string>DTD LINK</string>
+          <key>CFBundleDisplayName</key><string>DTD LINK</string>
+          <key>CFBundleIdentifier</key><string>com.dtdgroup.link</string>
+          <key>CFBundleExecutable</key><string>DTDLink</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>LSMinimumSystemVersion</key><string>13.0</string>
+          <key>NSLocalNetworkUsageDescription</key><string>DTD LINK uses your local network to transfer files between your devices.</string>
+          </dict></plist>
+          PLIST
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$RUNNER_TEMP/DTD-LINK-macOS.zip"
+      - name: Upload macOS app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: dtd-link-macos-app
+          path: ${{ runner.temp }}/DTD-LINK-macOS.zip
+          if-no-files-found: error
