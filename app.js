@@ -27,7 +27,8 @@
   function hostLabel(item, l) {
     if (!item) return '';
     if (item.hosted === 'site') return l === 'ne' ? '✓ यही साइटबाट डाउनलोड' : '✓ Downloads from this site';
-    if (item.hosted === 'gofile') return l === 'ne' ? 'gofile.io बाट — फाइल २५ MB भन्दा ठूलो भएकाले' : 'Via gofile.io — the file is over 25 MB';
+    if (item.hosted === 'coming') return l === 'ne' ? 'नयाँ Installer तयार हुँदैछ' : 'New installer is being prepared';
+    if (item.hosted === 'gofile') return l === 'ne' ? 'External download host' : 'External download host';
     var h = String(item.url).replace(/^https?:\/\//, '').split('/')[0];
     return l === 'ne' ? '✓ ' + h + ' बाट' : '✓ From ' + h;
   }
@@ -58,6 +59,15 @@
     for (var j = 0; j < hs.length; j++) {
       var a = hs[j], hv = get(data, a.getAttribute('data-h'));
       if (hv === undefined) continue;
+      var itemPath = a.getAttribute('data-h').replace(/\.url$/, '');
+      var item = get(data, itemPath);
+      if (item && item.hosted === 'coming') {
+        a.removeAttribute('href'); a.removeAttribute('target'); a.removeAttribute('rel'); a.removeAttribute('download');
+        a.setAttribute('aria-disabled', 'true'); a.classList.add('unavailable');
+        var ne = a.querySelector('.ne'), en = a.querySelector('.en');
+        if (ne) ne.textContent = 'चाँडै उपलब्ध'; if (en) en.textContent = 'Coming soon';
+        continue;
+      }
       var href = hrefFor(hv, a.getAttribute('data-hf'));
       a.setAttribute('href', href);
       if (isExternal(href) && a.getAttribute('data-hf') !== 'mailto') {
@@ -77,7 +87,7 @@
     for (var c = 0; c < cs.length; c++) {
       var it = get(data, cs[c].getAttribute('data-k').replace(/\.hosted$/, ''));
       cs[c].classList.remove('site', 'ext');
-      cs[c].classList.add(it && it.hosted === 'gofile' ? 'ext' : 'site');
+      cs[c].classList.add(it && it.hosted === 'gofile' ? 'ext' : 'site'); if (it && it.hosted === 'coming') cs[c].classList.add('unavailable');
     }
   }
 
@@ -107,14 +117,17 @@
       var a = bs[i], app = a.getAttribute('data-app'), d = data[app] || {};
       var hint = document.getElementById('hint-' + app);
       var label, meta, href, it = d[dev];
-      if (it) {
+      if (it && it.url && it.hosted !== 'coming') {
         href = it.url;
         label = bi(NAME[dev] + ' को लागि डाउनलोड', 'Download for ' + NAME[dev]);
         meta = esc('v' + it.version + ' · ' + (it.size / 1e6).toFixed(1) + ' MB · ' + it.needs);
         a.innerHTML = ICON[dev] + '<span>' + label + '<small>' + meta + '</small></span>';
       } else {
         href = '#' + (app === 'mira' ? 'mira-downloads' : 'downloads');
-        if (dev === 'ios') {
+        if ((dev === 'windows' || dev === 'mac') && d[dev] && d[dev].hosted === 'coming') {
+          label = bi('चाँडै उपलब्ध', 'Coming soon');
+          meta = bi('नयाँ Installer तयार हुँदैछ', 'Verified installer is being prepared');
+        } else if (dev === 'ios') {
           label = bi('iPhone को लागि अहिले छैन', 'Not on iPhone yet');
           meta = bi('Android, Windows वा Mac मा चल्छ', 'Runs on Android, Windows or Mac');
         } else {
