@@ -12,7 +12,7 @@ import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
     @Volatile private var running = false
-    private var worker: Thread? = null
+    private var worker: Thread? = null\n    private var multicastLock: android.net.wifi.WifiManager.MulticastLock? = null
     private lateinit var status: TextView
     private lateinit var start: Button
     private val port = 39871
@@ -33,7 +33,7 @@ class MainActivity : Activity() {
 
     private fun startDiscovery() {
         if (running) return
-        running = true; start.text = "Stop discovery"; status.text = "Listening for DTD desktops on your local Wi-Fi…"
+        running = true; start.text = "Stop discovery"; status.text = "Listening for DTD desktops on your local Wi-Fi…";\n        val wifi = applicationContext.getSystemService(WIFI_SERVICE) as android.net.wifi.WifiManager\n        multicastLock = wifi.createMulticastLock("dtd-future-link-discovery").apply { setReferenceCounted(false); acquire() }
         worker = thread(name = "dtd-local-discovery") {
             try {
                 DatagramSocket(port).use { socket ->
@@ -58,6 +58,6 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun stopDiscovery() { running = false; worker?.interrupt(); start.text = "Start local discovery"; status.text = "Discovery stopped." }
+    private fun stopDiscovery() { running = false; worker?.interrupt(); multicastLock?.let { if (it.isHeld) it.release() }; multicastLock = null; start.text = "Start local discovery"; status.text = "Discovery stopped." }
     override fun onDestroy() { stopDiscovery(); super.onDestroy() }
 }
