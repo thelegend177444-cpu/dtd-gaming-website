@@ -29,30 +29,12 @@ jobs:
       - name: Assemble debug APK
         working-directory: projects/dtd-link/android
         run: gradle --no-daemon assembleDebug
-      - name: Upload Android debug APK
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: dtd-link-android-debug
+          name: dtd-link-android
           path: projects/dtd-link/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - name: Prepare public APK asset
-        if: github.event_name != 'pull_request'
-        run: cp projects/dtd-link/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/DTD-LINK-Android.apk"
-      - name: Publish Android preview release
-        if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: dtd-link-v0.1.0
-          name: DTD LINK v0.1.0 — Android Preview
-          body: |
-            DTD LINK Android preview build.
-
-            This is an early testing build for local Wi-Fi file transfer from Android to Mac. It is not a production or security-audited release. Use only on a trusted private network; do not expose the Mac receiver port to the public internet.
-          files: ${{ runner.temp }}/DTD-LINK-Android.apk
-          overwrite_files: true
-          make_latest: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   macos:
     runs-on: macos-14
@@ -77,6 +59,7 @@ jobs:
           <key>CFBundleExecutable</key><string>DTDLink</string>
           <key>CFBundlePackageType</key><string>APPL</string>
           <key>LSMinimumSystemVersion</key><string>13.0</string>
+          <key>NSPrincipalClass</key><string>NSApplication</string>
           <key>NSLocalNetworkUsageDescription</key><string>DTD LINK uses your local network to transfer files between your devices.</string>
           </dict></plist>
           PLIST
@@ -84,6 +67,33 @@ jobs:
       - name: Upload macOS app bundle
         uses: actions/upload-artifact@v4
         with:
-          name: dtd-link-macos-app
+          name: dtd-link-macos
           path: ${{ runner.temp }}/DTD-LINK-macOS.zip
           if-no-files-found: error
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: [android, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: dtd-link-*
+          path: release-assets
+          merge-multiple: true
+      - name: Publish Android and macOS preview release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dtd-link-v0.1.0
+          name: DTD FUTURE LINK v0.1.0 — Preview
+          body: |
+            DTD FUTURE LINK preview builds for Android and macOS (macOS 13+).
+            Android → Mac local Wi-Fi file transfer preview. Not production-ready or security-audited. Use only on a trusted private network; do not expose the Mac receiver port to the public internet. The macOS app is unsigned and not notarized, so Gatekeeper may require a one-time right-click > Open confirmation.
+          files: |
+            release-assets/app-debug.apk
+            release-assets/DTD-LINK-macOS.zip
+          overwrite_files: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
