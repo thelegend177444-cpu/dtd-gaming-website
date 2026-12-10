@@ -40,35 +40,39 @@ jobs:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
-      - name: Build macOS app
+      - name: Build Intel macOS app
         working-directory: projects/dtd-link/macos
-        run: swift build -c release
-      - name: Package macOS app bundle
+        run: swift build -c release --arch x86_64
+      - name: Package macOS app bundle and DMG
         working-directory: projects/dtd-link/macos
         run: |
-          APP="$RUNNER_TEMP/DTD LINK.app"
-          mkdir -p "$APP/Contents/MacOS"
-          cp .build/release/DTDLink "$APP/Contents/MacOS/DTDLink"
+          APP="$RUNNER_TEMP/DTD FUTURE LINK.app"
+          STAGING="$RUNNER_TEMP/dmg-staging"
+          mkdir -p "$APP/Contents/MacOS" "$STAGING"
+          cp .build/x86_64-apple-macosx/release/DTDLink "$APP/Contents/MacOS/DTDLink"
           cat > "$APP/Contents/Info.plist" <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-          <key>CFBundleName</key><string>DTD LINK</string>
-          <key>CFBundleDisplayName</key><string>DTD LINK</string>
+          <key>CFBundleName</key><string>DTD FUTURE LINK</string>
+          <key>CFBundleDisplayName</key><string>DTD FUTURE LINK</string>
           <key>CFBundleIdentifier</key><string>com.dtdgroup.link</string>
           <key>CFBundleExecutable</key><string>DTDLink</string>
           <key>CFBundlePackageType</key><string>APPL</string>
           <key>LSMinimumSystemVersion</key><string>13.0</string>
           <key>NSPrincipalClass</key><string>NSApplication</string>
-          <key>NSLocalNetworkUsageDescription</key><string>DTD LINK uses your local network to transfer files between your devices.</string>
+          <key>NSLocalNetworkUsageDescription</key><string>DTD FUTURE LINK uses your local network to transfer files between your devices.</string>
           </dict></plist>
           PLIST
-          ditto -c -k --sequesterRsrc --keepParent "$APP" "$RUNNER_TEMP/DTD-LINK-macOS.zip"
-      - name: Upload macOS app bundle
+          cp -R "$APP" "$STAGING/"
+          ln -s /Applications "$STAGING/Applications"
+          hdiutil create -volname "DTD FUTURE LINK" -srcfolder "$STAGING" -ov -format UDZO "$RUNNER_TEMP/DTD-FUTURE-LINK-macOS.dmg"
+          file "$RUNNER_TEMP/DTD-FUTURE-LINK-macOS.dmg"
+      - name: Upload macOS DMG
         uses: actions/upload-artifact@v4
         with:
-          name: dtd-link-macos
-          path: ${{ runner.temp }}/DTD-LINK-macOS.zip
+          name: dtd-link-macos-dmg
+          path: ${{ runner.temp }}/DTD-FUTURE-LINK-macOS.dmg
           if-no-files-found: error
 
   publish:
@@ -88,11 +92,11 @@ jobs:
           tag_name: dtd-link-v0.1.0
           name: DTD FUTURE LINK v0.1.0 — Preview
           body: |
-            DTD FUTURE LINK preview builds for Android and macOS (macOS 13+).
+            DTD FUTURE LINK preview builds for Android and Intel macOS 13+.
             Android → Mac local Wi-Fi file transfer preview. Not production-ready or security-audited. Use only on a trusted private network; do not expose the Mac receiver port to the public internet. The macOS app is unsigned and not notarized, so Gatekeeper may require a one-time right-click > Open confirmation.
           files: |
             release-assets/app-debug.apk
-            release-assets/DTD-LINK-macOS.zip
+            release-assets/DTD-FUTURE-LINK-macOS.dmg
           overwrite_files: true
           make_latest: false
         env:
