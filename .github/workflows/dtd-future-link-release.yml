@@ -1,0 +1,53 @@
+name: Build DTD FUTURE LINK desktop installers
+on:
+  push:
+    tags:
+      - "dtd-future-link-v*"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS Apple Silicon
+            os: macos-latest
+            target: aarch64-apple-darwin
+            args: --target aarch64-apple-darwin
+          - name: macOS Intel
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            args: --target x86_64-apple-darwin
+          - name: Windows x64
+            os: windows-latest
+            target: ""
+            args: ""
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: products/dtd-future-link
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Build desktop package
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: products/dtd-future-link
+          tagName: ${{ github.ref_name }}
+          releaseName: "DTD FUTURE LINK ${{ github.ref_name }}"
+          releaseBody: "Early access desktop packages. Validate OS compatibility and review known limitations."
+          releaseDraft: true
+          prerelease: true
+          args: ${{ matrix.args }}
