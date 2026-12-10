@@ -34,3 +34,11 @@ Desktop direct-connect adapters are still under development; the current desktop
 5. Permission and disconnect tests on real devices.
 
 No file service is exposed until these gates pass.
+
+## Version updates and product credit
+- Every public release must use a monotonically increasing app version and publish matching release notes and platform-specific installers.
+- The desktop app should check the DTD website's version manifest on launch and on demand, then show a clear **New version available** notice with the latest version, feature highlights, and an Update action. Downloads must come from a verified, signed release; do not install unsigned or mismatched packages.
+- Android should show the same update notice and release notes, then direct the user to the official DTD website APK download and Android's normal package-installer confirmation. Android installation is user-approved; do not silently sideload.
+- Keep the website's Software Hub and the app's version manifest in sync with each release. Never announce an update until the matching installer is published and verified.
+- Display the product credit in the app UI (About/footer): **A quality product of DTD Group**.
+- Desktop auto-update requires signed updater artifacts and platform-specific validation. Android update delivery follows Android package signing/version rules.
