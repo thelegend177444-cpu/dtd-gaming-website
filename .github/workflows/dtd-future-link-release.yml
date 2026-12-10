@@ -38,6 +38,8 @@ jobs:
           targets: ${{ matrix.target }}
       - name: Install frontend dependencies
         run: npm install
+      - name: Generate platform application icons
+        run: npx tauri icon src/assets/dtd-gaming-mark.svg --output src-tauri/icons
       - name: Build desktop package
         uses: tauri-apps/tauri-action@v0
         env:
