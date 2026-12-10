@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>DTD LINK</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>DTD LINK uses your local Wi-Fi network to receive files from your paired Android phone.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_dtdlink._tcp</string>
+    </array>
+</dict>
+</plist>
