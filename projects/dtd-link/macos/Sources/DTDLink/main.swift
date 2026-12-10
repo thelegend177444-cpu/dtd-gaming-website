@@ -31,7 +31,7 @@ final class LinkServer: ObservableObject {
             let server = try NWListener(using: params, on: NWEndpoint.Port(rawValue: 45821)!)
             server.newConnectionHandler = { [weak self] connection in
                 connection.start(queue: .global(qos: .userInitiated))
-                self?.receiveRequest(connection, buffer: Data())
+                Task { @MainActor [weak self] in self?.receiveRequest(connection, buffer: Data()) }
             }
             server.stateUpdateHandler = { [weak self] state in
                 Task { @MainActor in
@@ -67,7 +67,7 @@ final class LinkServer: ObservableObject {
             if let range = bytes.range(of: Data([13, 10, 13, 10])) {
                 let headerData = bytes[..<range.lowerBound]
                 guard let header = String(data: headerData, encoding: .utf8) else {
-                    self.respond(connection, code: 400, message: "Bad request"); return
+                    Task { @MainActor in self.respond(connection, code: 400, message: "Bad request") }; return
                 }
                 let lines = header.components(separatedBy: "\r\n")
                 let requestLine = lines.first ?? ""
@@ -77,18 +77,18 @@ final class LinkServer: ObservableObject {
                     .split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") ?? -1
                 let bodyStart = range.upperBound
                 guard requestLine.hasPrefix("POST /upload "), token == self.pairingCode, length >= 0, length <= 100 * 1024 * 1024 else {
-                    self.respond(connection, code: token == self.pairingCode ? 400 : 403, message: "Rejected"); return
+                    Task { @MainActor in self.respond(connection, code: token == self.pairingCode ? 400 : 403, message: "Rejected") }; return
                 }
                 let body = Data(bytes[bodyStart...])
                 if body.count >= length {
-                    self.save(body.prefix(length), from: lines, connection: connection)
+                    Task { @MainActor in self.save(body.prefix(length), from: lines, connection: connection) }
                 } else {
-                    self.receiveBody(connection, initial: body, expected: length, headers: lines)
+                    Task { @MainActor in self.receiveBody(connection, initial: body, expected: length, headers: lines) }
                 }
             } else if complete || error != nil || bytes.count > 64 * 1024 {
-                self.respond(connection, code: 400, message: "Invalid headers")
+                Task { @MainActor in self.respond(connection, code: 400, message: "Invalid headers") }
             } else {
-                self.receiveRequest(connection, buffer: bytes)
+                Task { @MainActor in self.receiveRequest(connection, buffer: bytes) }
             }
         }
     }
@@ -103,9 +103,9 @@ final class LinkServer: ObservableObject {
                 var updated = accumulated
                 if let data { updated.append(data) }
                 if error != nil || (complete && updated.count < expected) {
-                    self.respond(connection, code: 400, message: "Incomplete upload")
+                    Task { @MainActor in self.respond(connection, code: 400, message: "Incomplete upload") }
                 } else {
-                    next(updated)
+                    Task { @MainActor in next(updated) }
                 }
             }
         }
