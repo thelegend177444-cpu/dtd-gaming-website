@@ -1,9 +1,13 @@
 # DTD FUTURE LINK
 A Quality Product of DTD Gaming · DTD Group.
 
-This source drop establishes a Tauri 2 desktop shell for macOS and Windows, DTD branding, architecture and feature roadmap. It is an early development build, not a complete phone-link product. Pairing, discovery, encrypted networking, file transfer, notifications, SMS/calls, screen mirroring and local AI remain unimplemented and must be tested before production release.
+## Current milestone
+- Tauri 2 desktop shell for macOS and Windows.
+- Android companion source (native Kotlin Activity).
+- Local UDP discovery prototype on port 39871. Both apps must be on the same Wi-Fi/LAN.
+- Discovery only: no pairing, authentication, encrypted session or file transfer yet. Discovery does not grant access to files.
 
-## Run
+## Desktop
 Requirements: Node.js 20+, Rust stable and Tauri 2 platform prerequisites.
 ```sh
 npm install
@@ -11,4 +15,8 @@ npm run tauri dev
 npm run tauri build
 ```
 
-Approved product direction: local Wi-Fi / USB only; no cloud relay, cloud sync, analytics endpoint or remote AI API. Network services must require explicit consent, mutual authentication, encrypted transport and user-approved file destinations.
+## Android
+Open `android/` in Android Studio (JDK 17, Android SDK 35, Gradle 8.9+). Build the debug APK from Android Studio or run `gradle assembleDebug` with a compatible Gradle installation.
+
+## Local-only security requirements
+No cloud relay, cloud sync, analytics endpoint or remote AI API. Next milestones: QR pairing, mutual device authentication, encrypted local transport, then user-approved resumable file transfer. Do not expose file services before the security gate passes.
