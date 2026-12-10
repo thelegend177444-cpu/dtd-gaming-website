@@ -115,7 +115,8 @@ final class LinkServer: ObservableObject {
     private func save(_ data: Data.SubSequence, from headers: [String], connection: NWConnection) {
         let encoded = headers.first(where: { $0.lowercased().hasPrefix("x-file-name:") })?
             .split(separator: ":", maxSplits: 1).last.map { $0.trimmingCharacters(in: .whitespaces) } ?? "received-file"
-        let safe = URL(fileURLWithPath: encoded).lastPathComponent
+        let decoded = encoded.replacingOccurrences(of: "+", with: " ").removingPercentEncoding ?? encoded
+        let safe = URL(fileURLWithPath: decoded).lastPathComponent
         do {
             let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
                 .appendingPathComponent("DTD LINK Received", isDirectory: true)
