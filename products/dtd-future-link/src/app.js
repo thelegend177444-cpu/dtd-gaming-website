@@ -1,8 +1,23 @@
 const $=s=>document.querySelector(s);
 const dialog=$('#info');
 const show=(h,m)=>{$('#dialog-title').textContent=h;$('#dialog-copy').textContent=m;dialog.showModal()};
-$('#pair').addEventListener('click',()=>show('Direct pairing is the next milestone','Android now uses the native Wi-Fi Direct peer-discovery API. Windows Wi-Fi Direct and the macOS peer-to-peer adapter must be completed before desktop pairing is available. QR trust and encrypted sessions are required before file access.'));
-$('#roadmap').addEventListener('click',()=>show('Direct connection roadmap','Android Wi-Fi Direct discovery is implemented in the companion source. Next: Windows Wi-Fi Direct adapter, macOS Apple peer-to-peer adapter, QR-based mutual authentication, then encrypted local file transfer.'));
-$('#explore').addEventListener('click',()=>document.querySelector('[data-view="features"]').click());
-$('#close').addEventListener('click',()=>dialog.close());$('#ok').addEventListener('click',()=>dialog.close());
-document.querySelectorAll('.nav').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));button.classList.add('active');const map={overview:['Your devices, together.','Connection overview'],devices:['Your trusted devices.','My devices'],transfers:['Move files locally.','File transfers'],features:['A connected workspace.','Feature roadmap']};const [a,b]=map[button.dataset.view];$('#page-title').textContent=a;$('#section-title').textContent=b;if(button.dataset.view!=='overview')show('Workspace under development','This milestone adds Android Wi-Fi Direct peer discovery. Desktop adapters, trusted pairing and file transfer are not yet enabled.')}));
+const messages={
+ devices:['Device connection','Android native Wi-Fi Direct peer discovery is implemented in the companion app. Windows Wi-Fi Direct and the macOS Apple peer-to-peer adapter are still being built.'],
+ transfers:['Secure file transfer','File transfer is not enabled yet. It will be opened only after QR-based mutual approval, device identity verification, encrypted transport and integrity checks pass.'],
+ messages:['Phone notifications','Notification mirroring and message sync are planned features. They are not active in this early-access build.'],
+ features:['Platform roadmap','Android: Wi-Fi Direct discovery milestone. Windows: native Wi-Fi Direct adapter. macOS: Apple peer-to-peer (AWDL / Multipeer Connectivity). Next: trusted QR pairing, encrypted sessions and secure file transfer.']
+};
+const openView=view=>{const [h,m]=messages[view]||['DTD FUTURE LINK','Your devices stay local-first.'];show(h,m)};
+$('#pair').addEventListener('click',()=>openView('devices'));
+$('#explore').addEventListener('click',()=>openView('features'));
+$('#settings').addEventListener('click',()=>show('About DTD FUTURE LINK','Version 0.1.0 · Early access. A quality product of DTD Group. Automatic update notices and verified platform installers will be enabled after signed release packages are available.'));
+$('#close').addEventListener('click',()=>dialog.close());
+$('#ok').addEventListener('click',()=>dialog.close());
+document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>openView(button.dataset.action)));
+const titles={overview:'Your world, connected.',devices:'Your trusted devices.',transfers:'Move files, locally.',messages:'Your phone, in sync.',features:'A connected future.'};
+const activate=view=>{
+ document.querySelectorAll('[data-view]').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+ $('#page-title').textContent=titles[view]||titles.overview;
+ if(view!=='overview')openView(view);
+};
+document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>activate(button.dataset.view)));
