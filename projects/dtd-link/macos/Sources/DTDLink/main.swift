@@ -86,7 +86,15 @@ struct DashboardView: View {
                     .padding(28)
                     .background(.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 20))
                 } else {
-                    ContentUnavailableView(selectedTab, systemImage: icon(for: selectedTab), description: Text("This module will be enabled in a later development milestone."))
+                    VStack(spacing: 12) {
+                        Image(systemName: icon(for: selectedTab))
+                            .font(.system(size: 42))
+                            .foregroundStyle(.cyan)
+                        Text(selectedTab).font(.title2.bold())
+                        Text("This module will be enabled in a later development milestone.")
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 Spacer(minLength: 0)
             }
