@@ -1,5 +1,5 @@
 {
-  "_comment": "ALL release data for nexora-download lives here. See SITE-README.md. Sizes are bytes, sha256 is lowercase hex of the exact file. hosted = 'site' (file sits on this site, under 25 MiB) or 'gofile' (too big for the site host).",
+  "_comment": "Release metadata for NEXORA and MIRA. Only verified files with a published URL are downloadable; upcoming installers are marked coming soon.",
   "updated": "2026-12-10",
   "nexora": {
     "android": {
