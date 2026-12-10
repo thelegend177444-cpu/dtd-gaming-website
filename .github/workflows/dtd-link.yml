@@ -80,6 +80,8 @@ jobs:
     needs: [android, macos]
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository for website updater files
+        uses: actions/checkout@v4
       - name: Download release assets
         uses: actions/download-artifact@v4
         with:
@@ -89,10 +91,10 @@ jobs:
       - name: Publish Android and macOS preview release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: dtd-link-v0.1.0
-          name: DTD FUTURE LINK v0.1.0 — Preview
+          tag_name: dtd-link-v0.1.1
+          name: DTD FUTURE LINK v0.1.1 — Update-ready Preview
           body: |
-            DTD FUTURE LINK preview builds for Android and Intel macOS 13+.
+            DTD FUTURE LINK v0.1.1 preview builds for Android and Intel macOS 13+. Includes an in-app update checker in Settings.
             Android → Mac local Wi-Fi file transfer preview. Not production-ready or security-audited. Use only on a trusted private network; do not expose the Mac receiver port to the public internet. The macOS app is unsigned and not notarized, so Gatekeeper may require a one-time right-click > Open confirmation.
           files: |
             release-assets/app-debug.apk
@@ -101,3 +103,19 @@ jobs:
           make_latest: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish public website updater manifest and DMG
+        run: |
+          mkdir -p downloads/dtd-link
+          cp release-assets/DTD-FUTURE-LINK-macOS.dmg downloads/dtd-link/DTD-FUTURE-LINK-macOS.dmg
+          cat > downloads/dtd-link/latest.json <<'JSON'
+          {
+            "version": "0.1.1",
+            "releaseNotes": "Settings मा Check for Updates सुविधा थपियो। Intel Mac DMG installer र Android ↔ Mac local Wi-Fi transfer preview।",
+            "downloadURL": "https://dtdgaming.pages.dev/downloads/dtd-link/DTD-FUTURE-LINK-macOS.dmg"
+          }
+          JSON
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/dtd-link/latest.json downloads/dtd-link/DTD-FUTURE-LINK-macOS.dmg
+          git commit -m "Publish DTD FUTURE LINK v0.1.1 Mac updater assets" || echo "No updater asset changes to commit"
+          git push
