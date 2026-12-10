@@ -64,32 +64,38 @@ final class LinkServer: ObservableObject {
             guard let self else { connection.cancel(); return }
             var bytes = buffer
             if let data { bytes.append(data) }
-            if let range = bytes.range(of: Data([13, 10, 13, 10])) {
-                let headerData = bytes[..<range.lowerBound]
-                guard let header = String(data: headerData, encoding: .utf8) else {
-                    Task { @MainActor in self.respond(connection, code: 400, message: "Bad request") }; return
-                }
-                let lines = header.components(separatedBy: "\r\n")
-                let requestLine = lines.first ?? ""
-                let token = lines.first(where: { $0.lowercased().hasPrefix("x-dtd-pair-code:") })?
-                    .split(separator: ":", maxSplits: 1).last.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
-                let length = Int(lines.first(where: { $0.lowercased().hasPrefix("content-length:") })?
-                    .split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") ?? -1
-                let bodyStart = range.upperBound
-                guard requestLine.hasPrefix("POST /upload "), token == self.pairingCode, length >= 0, length <= 100 * 1024 * 1024 else {
-                    Task { @MainActor in self.respond(connection, code: token == self.pairingCode ? 400 : 403, message: "Rejected") }; return
-                }
-                let body = Data(bytes[bodyStart...])
-                if body.count >= length {
-                    Task { @MainActor in self.save(body.prefix(length), from: lines, connection: connection) }
-                } else {
-                    Task { @MainActor in self.receiveBody(connection, initial: body, expected: length, headers: lines) }
-                }
-            } else if complete || error != nil || bytes.count > 64 * 1024 {
-                Task { @MainActor in self.respond(connection, code: 400, message: "Invalid headers") }
-            } else {
-                Task { @MainActor in self.receiveRequest(connection, buffer: bytes) }
+            Task { @MainActor in
+                self.processReceived(connection, bytes: bytes, complete: complete, failed: error != nil)
             }
+        }
+    }
+
+    private func processReceived(_ connection: NWConnection, bytes: Data, complete: Bool, failed: Bool) {
+        if let range = bytes.range(of: Data([13, 10, 13, 10])) {
+            let headerData = bytes[..<range.lowerBound]
+            guard let header = String(data: headerData, encoding: .utf8) else {
+                respond(connection, code: 400, message: "Bad request"); return
+            }
+            let lines = header.components(separatedBy: "\\r\\n")
+            let requestLine = lines.first ?? ""
+            let token = lines.first(where: { $0.lowercased().hasPrefix("x-dtd-pair-code:") })?
+                .split(separator: ":", maxSplits: 1).last.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+            let length = Int(lines.first(where: { $0.lowercased().hasPrefix("content-length:") })?
+                .split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") ?? -1
+            let bodyStart = range.upperBound
+            guard requestLine.hasPrefix("POST /upload "), token == pairingCode, length >= 0, length <= 100 * 1024 * 1024 else {
+                respond(connection, code: token == pairingCode ? 400 : 403, message: "Rejected"); return
+            }
+            let body = Data(bytes[bodyStart...])
+            if body.count >= length {
+                save(body.prefix(length), from: lines, connection: connection)
+            } else {
+                receiveBody(connection, initial: body, expected: length, headers: lines)
+            }
+        } else if complete || failed || bytes.count > 64 * 1024 {
+            respond(connection, code: 400, message: "Invalid headers")
+        } else {
+            receiveRequest(connection, buffer: bytes)
         }
     }
 
