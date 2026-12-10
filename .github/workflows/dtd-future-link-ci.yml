@@ -69,6 +69,8 @@ jobs:
         with:
           targets: ${{ matrix.rust_target }}
       - run: npm install
+      - name: Generate platform application icons
+        run: npx tauri icon src/assets/dtd-gaming-mark.svg --output src-tauri/icons
       - name: Build Tauri installer
         run: npm run tauri build -- ${{ matrix.args }}
       - uses: actions/upload-artifact@v4
