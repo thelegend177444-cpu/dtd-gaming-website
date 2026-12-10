@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
-import java.net.URLEncoder
+import java.net.URLEncoder\nimport java.io.File
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,27 +50,36 @@ class MainActivity : ComponentActivity() {
         require(cleanHost.isNotBlank()) { "Enter your Mac IP address." }
         require(code.matches(Regex("\\d{6}"))) { "Pairing code must be 6 digits." }
         val name = queryName(uri)
-        val connection = (URL("http://$cleanHost:45821/upload").openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = 8000
-            readTimeout = 30000
-            doOutput = true
-            setRequestProperty("Content-Type", "application/octet-stream")
-            setRequestProperty("X-DTD-Pair-Code", code)
-            setRequestProperty("X-File-Name", URLEncoder.encode(name, "UTF-8"))
-            setRequestProperty("Connection", "close")
-        }
+        val temp = File.createTempFile("dtd-link-", ".upload", cacheDir)
         try {
-            contentResolver.openInputStream(uri)?.use { input ->
-                connection.outputStream.use { output -> input.copyTo(output) }
-            } ?: error("Could not open selected file.")
-            val responseCode = connection.responseCode
-            val response = (if (responseCode in 200..299) connection.inputStream else connection.errorStream)
-                ?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (responseCode !in 200..299) error("Mac rejected transfer ($responseCode): $response")
-            "Sent $name to your Mac."
+            contentResolver.openInputStream(uri)?.use { input -> temp.outputStream().use { output -> input.copyTo(output) } }
+                ?: error("Could not open selected file.")
+            require(temp.length() <= 100L * 1024 * 1024) { "File exceeds the 100 MB first-release limit." }
+            val connection = (URL("http://$cleanHost:45821/upload").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 8000
+                readTimeout = 60000
+                doOutput = true
+                setFixedLengthStreamingMode(temp.length())
+                setRequestProperty("Content-Type", "application/octet-stream")
+                setRequestProperty("X-DTD-Pair-Code", code)
+                setRequestProperty("X-File-Name", URLEncoder.encode(name, "UTF-8"))
+                setRequestProperty("Connection", "close")
+            }
+            try {
+                temp.inputStream().use { input ->
+                    connection.outputStream.use { output -> input.copyTo(output) }
+                }
+                val responseCode = connection.responseCode
+                val response = (if (responseCode in 200..299) connection.inputStream else connection.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (responseCode !in 200..299) error("Mac rejected transfer ($responseCode): $response")
+                "Sent $name to your Mac."
+            } finally {
+                connection.disconnect()
+            }
         } finally {
-            connection.disconnect()
+            temp.delete()
         }
     }
 
