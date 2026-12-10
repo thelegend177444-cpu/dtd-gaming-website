@@ -1,9 +1,8 @@
-name: Build DTD FUTURE LINK desktop installers
+name: Build DTD FUTURE LINK installers
 on:
   push:
     tags:
       - "dtd-future-link-v*"
-  workflow_dispatch:
 permissions:
   contents: write
 jobs:
