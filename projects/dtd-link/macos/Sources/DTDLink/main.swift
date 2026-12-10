@@ -160,6 +160,24 @@ final class LinkServer: ObservableObject {
     }
 }
 
+struct DTDBrandMark: View {
+    var size: CGFloat = 48
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.27)
+                .fill(LinearGradient(colors: [Color(red: 0.02, green: 0.18, blue: 0.34), Color(red: 0.02, green: 0.55, blue: 0.72)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            Circle().stroke(Color.cyan.opacity(0.9), lineWidth: size * 0.045).padding(size * 0.13)
+            Image(systemName: "arrow.left.arrow.right")
+                .font(.system(size: size * 0.39, weight: .black))
+                .foregroundStyle(.white)
+            Circle().fill(Color.white).frame(width: size * 0.10, height: size * 0.10).offset(x: size * 0.25, y: -size * 0.25)
+        }
+        .frame(width: size, height: size)
+        .overlay(RoundedRectangle(cornerRadius: size * 0.27).stroke(Color.cyan.opacity(0.55), lineWidth: 1))
+        .shadow(color: .cyan.opacity(0.22), radius: 8, y: 3)
+    }
+}
+
 struct DashboardView: View {
     @StateObject private var server = LinkServer()
     @State private var selectedTab = "Overview"
@@ -174,7 +192,7 @@ struct DashboardView: View {
                         Text("CONNECT EVERYTHING").font(.system(size: 9, weight: .bold)).tracking(1.5).foregroundStyle(.secondary)
                     }
                 } icon: {
-                    Image(systemName: "point.3.connected.trianglepath.dotted").font(.system(size: 25)).foregroundStyle(.cyan)
+                    DTDBrandMark(size: 34)
                 }
                 Divider().overlay(.white.opacity(0.12))
                 ForEach(tabs, id: \.self) { tab in
