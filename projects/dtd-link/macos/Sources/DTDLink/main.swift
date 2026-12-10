@@ -2,6 +2,7 @@ import SwiftUI
 import Network
 import CryptoKit
 import Darwin
+import AppKit
 
 @main
 struct DTDLinkApp: App {
@@ -178,8 +179,44 @@ struct DTDBrandMark: View {
     }
 }
 
+@MainActor
+final class UpdateChecker: ObservableObject {
+    @Published var status = "Check whether a newer version is available."
+    @Published var latestVersion = ""
+    @Published var releaseNotes = ""
+    @Published var downloadURL: URL?
+    @Published var isChecking = false
+    private let currentVersion = "0.1.1"
+    private let manifestURL = URL(string: "https://dtdgaming.pages.dev/downloads/dtd-link/latest.json")!
+    private struct ReleaseManifest: Decodable { let version: String; let releaseNotes: String; let downloadURL: String }
+    func check() async {
+        guard !isChecking else { return }
+        isChecking = true
+        status = "Checking for updates…"
+        defer { isChecking = false }
+        do {
+            var request = URLRequest(url: manifestURL)
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.timeoutInterval = 15
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+            let release = try JSONDecoder().decode(ReleaseManifest.self, from: data)
+            latestVersion = release.version
+            releaseNotes = release.releaseNotes
+            downloadURL = URL(string: release.downloadURL)
+            if release.version.compare(currentVersion, options: .numeric) == .orderedDescending {
+                status = "New version available: v\(release.version)"
+            } else {
+                status = "You’re using the latest version (v\(currentVersion))."
+            }
+        } catch { status = "Could not check for updates. Please try again later." }
+    }
+    func downloadUpdate() { if let downloadURL { NSWorkspace.shared.open(downloadURL) } }
+}
+
 struct DashboardView: View {
     @StateObject private var server = LinkServer()
+    @StateObject private var updater = UpdateChecker()
     @State private var selectedTab = "Overview"
     private let tabs = ["Overview", "Transfer", "Devices", "Settings"]
 
@@ -251,8 +288,37 @@ struct DashboardView: View {
                     Text("Pairing is local-network only in this first transfer build. Remote access and device history are planned.")
                         .foregroundStyle(.secondary)
                 } else {
-                    Text("Local transfer server uses a temporary six-digit code. Keep both devices on a trusted Wi-Fi network.")
-                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 18) {
+                        Label("App Updates", systemImage: "arrow.down.circle.fill")
+                            .font(.title2.bold()).foregroundStyle(.cyan)
+                        Text("Current version: v0.1.1").foregroundStyle(.secondary)
+                        Text(updater.status).font(.headline)
+                        if !updater.latestVersion.isEmpty {
+                            Text("Latest version: v\(updater.latestVersion)").foregroundStyle(.secondary)
+                        }
+                        if !updater.releaseNotes.isEmpty {
+                            Text("What’s new").font(.headline)
+                            Text(updater.releaseNotes).foregroundStyle(.secondary).textSelection(.enabled)
+                        }
+                        HStack(spacing: 12) {
+                            Button {
+                                Task { await updater.check() }
+                            } label: {
+                                Label(updater.isChecking ? "Checking…" : "Check for Updates", systemImage: "arrow.clockwise")
+                            }
+                            .buttonStyle(.borderedProminent).tint(.cyan).disabled(updater.isChecking)
+                            if updater.downloadURL != nil && updater.status.contains("New version available") {
+                                Button("Download & Install") { updater.downloadUpdate() }.buttonStyle(.bordered)
+                            }
+                        }
+                        Text("Updates are downloaded from the official DTD website. Open the downloaded DMG and replace the app in Applications.")
+                            .font(.caption).foregroundStyle(.secondary).frame(maxWidth: 560, alignment: .leading)
+                        Divider()
+                        Text("Local transfer server uses a temporary six-digit code. Keep both devices on a trusted Wi-Fi network.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    .padding(28).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .background(.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 20))
                 }
                 Spacer(minLength: 0)
             }.padding(30).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(red: 0.025, green: 0.035, blue: 0.08))
