@@ -19,6 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install DTD app launcher icons
+        run: |
+          mkdir -p projects/dtd-link/android/app/src/main/res/mipmap-mdpi projects/dtd-link/android/app/src/main/res/mipmap-hdpi projects/dtd-link/android/app/src/main/res/mipmap-xhdpi projects/dtd-link/android/app/src/main/res/mipmap-xxhdpi projects/dtd-link/android/app/src/main/res/mipmap-xxxhdpi
+          curl -fL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/img/favicon-64.png" -o /tmp/dtd-logo.png
+          for spec in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+            folder="${spec%%:*}"; size="${spec##*:}"
+            convert /tmp/dtd-logo.png -resize "${size}x${size}" "projects/dtd-link/android/app/src/main/res/${folder}/ic_launcher.png"
+            cp "projects/dtd-link/android/app/src/main/res/${folder}/ic_launcher.png" "projects/dtd-link/android/app/src/main/res/${folder}/ic_launcher_round.png"
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
