@@ -89,7 +89,7 @@ jobs:
           retention-days: 3
 
   publish:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [android, macos]
     runs-on: ubuntu-latest
     steps:
