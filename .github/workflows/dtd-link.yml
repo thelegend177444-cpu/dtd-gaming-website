@@ -35,6 +35,7 @@ jobs:
           name: dtd-link-android
           path: projects/dtd-link/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 3
 
   macos:
     runs-on: macos-15-intel
@@ -76,6 +77,7 @@ jobs:
           name: dtd-link-macos-dmg
           path: ${{ runner.temp }}/DTD-FUTURE-LINK-macOS.dmg
           if-no-files-found: error
+          retention-days: 3
 
   publish:
     if: github.event_name != 'pull_request'
@@ -90,19 +92,34 @@ jobs:
           pattern: dtd-link-*
           path: release-assets
           merge-multiple: true
-      - name: Publish Android and macOS preview release
+      - name: Prepare stable latest filenames
+        run: |
+          mkdir -p release-assets
+          cp release-assets/app-debug.apk release-assets/DTD-FUTURE-LINK-Android.apk
+          test -s release-assets/DTD-FUTURE-LINK-Android.apk
+          test -s release-assets/DTD-FUTURE-LINK-macOS.dmg
+      - name: Remove old versioned DTD LINK releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | while read -r tag; do
+            case "$tag" in
+              dtd-link-v*) gh release delete "$tag" --yes --cleanup-tag ;;
+            esac
+          done
+      - name: Publish or replace the single latest release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: dtd-link-v0.1.1
-          name: DTD FUTURE LINK v0.1.1 — Update-ready Preview
+          tag_name: dtd-link-latest
+          name: DTD FUTURE LINK — Latest
           body: |
-            DTD FUTURE LINK v0.1.1 preview builds for Android and Intel macOS 13+. Includes an in-app update checker in Settings.
-            Android → Mac local Wi-Fi file transfer preview. Not production-ready or security-audited. Use only on a trusted private network; do not expose the Mac receiver port to the public internet. The macOS app is unsigned and not notarized, so Gatekeeper may require a one-time right-click > Open confirmation.
+            Latest DTD FUTURE LINK builds. Each successful publish replaces the previous Android APK and Intel Mac DMG. Old versioned DTD LINK releases are removed automatically.
+            macOS app is unsigned and not notarized; Gatekeeper may require right-click > Open. Use only on a trusted private network.
           files: |
-            release-assets/app-debug.apk
+            release-assets/DTD-FUTURE-LINK-Android.apk
             release-assets/DTD-FUTURE-LINK-macOS.dmg
           overwrite_files: true
-          make_latest: false
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish public website updater manifest and DMG
@@ -119,5 +136,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add downloads/dtd-link/latest.json downloads/dtd-link/DTD-FUTURE-LINK-macOS.dmg
-          git commit -m "Publish DTD FUTURE LINK v0.1.1 Mac updater assets" || echo "No updater asset changes to commit"
+          git commit -m "Update DTD FUTURE LINK latest Mac installer" || echo "No updater asset changes to commit"
           git push
