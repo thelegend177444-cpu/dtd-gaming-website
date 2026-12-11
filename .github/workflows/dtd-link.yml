@@ -98,6 +98,10 @@ jobs:
           cp release-assets/app-debug.apk release-assets/DTD-FUTURE-LINK-Android.apk
           test -s release-assets/DTD-FUTURE-LINK-Android.apk
           test -s release-assets/DTD-FUTURE-LINK-macOS.dmg
+      - name: Move stable latest tag to this build
+        run: |
+          git tag -f dtd-link-latest "$GITHUB_SHA"
+          git push origin refs/tags/dtd-link-latest --force
       - name: Remove old versioned DTD LINK releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
