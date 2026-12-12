@@ -21,7 +21,7 @@ final class LinkServer: ObservableObject {
     @Published var status = "Server stopped"
     @Published var pairingCode = String(format: "%06d", Int.random(in: 0...999999))
     @Published var receivedFiles: [String] = []
-    @Published var localAddress = Self.ipAddress() ?? "Find Mac IP in Wi-Fi settings"
+    @Published var localAddress = LinkServer.ipAddress() ?? "Find Mac IP in Wi-Fi settings"
     private var listener: NWListener?
 
     func start() {
