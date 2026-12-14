@@ -32,6 +32,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Check native host
         run: cargo check --manifest-path products/dtd-future-link/src-tauri/Cargo.toml
+      - name: Test native identity primitives
+        run: cargo test --manifest-path products/dtd-future-link/src-tauri/Cargo.toml
   desktop-packages:
     strategy:
       fail-fast: false
