@@ -13,6 +13,15 @@ import android.net.Uri
 import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Build
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import java.math.BigInteger
+import java.security.KeyPairGenerator
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+import java.security.interfaces.ECPublicKey
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -32,6 +41,7 @@ class MainActivity : Activity() {
     private var receiverRegistered = false
     private val fileRequestCode = 7204
     private val permissionRequestCode = 4102
+    private val identityAlias = "dtd-future-link-device-identity-p256-v1"
 
     private val wifiReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -100,9 +110,86 @@ class MainActivity : Activity() {
 
     inner class DtdBridge {
         @JavascriptInterface
+        fun getDeviceIdentity(): String = try {
+            val identity = loadOrCreateIdentity()
+            JSONObject()
+                .put("device_id", identity.first)
+                .put("public_key_hex", identity.second)
+                .put("algorithm", "ECDSA-P256-SHA256")
+                .put("provider", "Android Keystore")
+                .toString()
+        } catch (error: Exception) {
+            JSONObject().put("error", error.message ?: "Secure identity unavailable").toString()
+        }
+
+        @JavascriptInterface
+        fun signPairingChallenge(challengeHex: String): String = try {
+            val challenge = decodeHex(challengeHex)
+            require(challenge.size in 32..256) { "Pairing challenge must contain 32 to 256 bytes." }
+            val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            val privateKey = store.getKey(identityAlias, null) as java.security.PrivateKey
+            val signer = Signature.getInstance("SHA256withECDSA")
+            signer.initSign(privateKey)
+            signer.update(challenge)
+            encodeHex(derSignatureToRaw(signer.sign()))
+        } catch (error: Exception) {
+            JSONObject().put("error", error.message ?: "Could not sign pairing challenge").toString()
+        }
+
+        @JavascriptInterface
         fun discoverPeers() {
             runOnUiThread { ensureDiscoveryPermission() }
         }
+    }
+
+
+    private fun loadOrCreateIdentity(): Pair<String, String> {
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        if (!store.containsAlias(identityAlias)) {
+            val generator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
+            val spec = KeyGenParameterSpec.Builder(
+                identityAlias,
+                KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY
+            )
+                .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
+                .setDigests(KeyProperties.DIGEST_SHA256)
+                .setUserAuthenticationRequired(false)
+                .build()
+            generator.initialize(spec)
+            generator.generateKeyPair()
+        }
+        val certificate = store.getCertificate(identityAlias)
+            ?: throw IllegalStateException("Android Keystore identity certificate is missing.")
+        val publicKey = certificate.publicKey as ECPublicKey
+        val point = byteArrayOf(0x04) + fixedUnsigned(publicKey.w.affineX, 32) + fixedUnsigned(publicKey.w.affineY, 32)
+        val fingerprint = MessageDigest.getInstance("SHA-256").digest(point).copyOfRange(0, 16)
+        return Pair(encodeHex(fingerprint), encodeHex(point))
+    }
+
+    private fun fixedUnsigned(value: BigInteger, size: Int): ByteArray {
+        val raw = value.toByteArray().let { if (it.size > size && it[0] == 0.toByte()) it.copyOfRange(1, it.size) else it }
+        require(raw.size <= size) { "Unexpected EC public key coordinate size." }
+        return ByteArray(size - raw.size) + raw
+    }
+
+    private fun decodeHex(value: String): ByteArray {
+        require(value.length % 2 == 0) { "Invalid hex challenge." }
+        return value.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+    }
+
+    private fun encodeHex(value: ByteArray): String = value.joinToString("") { "%02x".format(it) }
+
+    private fun derSignatureToRaw(der: ByteArray): ByteArray {
+        require(der.size >= 8 && der[0] == 0x30.toByte()) { "Invalid ECDSA signature." }
+        var offset = 2
+        require(der[offset++] == 0x02.toByte()) { "Invalid ECDSA signature R." }
+        val rLength = der[offset++].toInt() and 0xff
+        val r = der.copyOfRange(offset, offset + rLength)
+        offset += rLength
+        require(der[offset++] == 0x02.toByte()) { "Invalid ECDSA signature S." }
+        val sLength = der[offset++].toInt() and 0xff
+        val s = der.copyOfRange(offset, offset + sLength)
+        return fixedUnsigned(BigInteger(1, r), 32) + fixedUnsigned(BigInteger(1, s), 32)
     }
 
     private fun requiredPermissions(): Array<String> =
