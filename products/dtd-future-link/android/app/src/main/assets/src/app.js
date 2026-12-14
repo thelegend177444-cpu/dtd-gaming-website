@@ -31,3 +31,24 @@ window.dtdTransferComplete=(fileCount,detail)=>{const panel=$("#transfer-progres
 
 window.dtdTrustedDeviceSaved=(deviceName)=>{set("dtdTrustedMac",true);set("dtdTrustedMacName",deviceName||"Trusted Mac");syncTrust();};
 window.dtdConnectionStatus=(connected,deviceName)=>{const chip=$("#connection-chip");if(!chip)return;chip.classList.toggle("connected",!!connected);chip.innerHTML=connected?"<i></i> CONNECTED":"<i></i> NOT CONNECTED";$("#connection-foot-state").textContent=connected?"Secure local link active":"Trusted device saved · Waiting to reconnect";if(deviceName)set("dtdTrustedMacName",deviceName);};
+
+async function loadLocalIdentity(){
+  const state=$("#local-identity-state");
+  const provider=$("#identity-provider");
+  if(!state||!provider)return;
+  try{
+    let identity=null;
+    if(window.DtdBridge&&typeof window.DtdBridge.getDeviceIdentity==="function"){
+      identity=JSON.parse(window.DtdBridge.getDeviceIdentity());
+    }else if(window.__TAURI__?.core?.invoke){
+      identity=await window.__TAURI__.core.invoke("get_or_create_device_identity");
+    }
+    if(!identity||identity.error)throw new Error(identity?.error||"Native secure identity service is unavailable.");
+    state.textContent="Fingerprint: "+String(identity.device_id||"").toUpperCase()+" · "+(identity.algorithm||"P-256");
+    provider.textContent=identity.provider==="Android Keystore"?"ANDROID KEYSTORE":"OS KEYCHAIN";
+  }catch(error){
+    state.textContent="Secure identity unavailable · "+(error?.message||"Native service not connected");
+    provider.textContent="NOT READY";
+  }
+}
+loadLocalIdentity();
