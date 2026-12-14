@@ -177,7 +177,7 @@ class MainActivity : Activity() {
         return value.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     }
 
-    private fun encodeHex(value: ByteArray): String = value.joinToString("") { "%02x".format(it) }
+    private fun encodeHex(value: ByteArray): String = value.joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
     private fun derSignatureToRaw(der: ByteArray): ByteArray {
         require(der.size >= 8 && der[0] == 0x30.toByte()) { "Invalid ECDSA signature." }
