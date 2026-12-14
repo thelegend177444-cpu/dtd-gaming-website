@@ -198,6 +198,20 @@ class MainActivity : Activity() {
 
     private fun encodeHex(value: ByteArray): String = value.joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
+    private fun rawSignatureToDer(raw: ByteArray): ByteArray {
+        require(raw.size == 64) { "P-256 signature must contain 64 bytes." }
+        fun integerPart(bytes: ByteArray): ByteArray {
+            var first = 0
+            while (first < bytes.size - 1 && bytes[first] == 0.toByte()) first++
+            val value = bytes.copyOfRange(first, bytes.size)
+            return if ((value[0].toInt() and 0x80) != 0) byteArrayOf(0) + value else value
+        }
+        val r = integerPart(raw.copyOfRange(0, 32))
+        val s = integerPart(raw.copyOfRange(32, 64))
+        val body = byteArrayOf(0x02, r.size.toByte()) + r + byteArrayOf(0x02, s.size.toByte()) + s
+        return byteArrayOf(0x30, body.size.toByte()) + body
+    }
+
     private fun derSignatureToRaw(der: ByteArray): ByteArray {
         require(der.size >= 8 && der[0] == 0x30.toByte()) { "Invalid ECDSA signature." }
         var offset = 2
