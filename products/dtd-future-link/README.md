@@ -7,7 +7,9 @@ A Quality Product of DTD Gaming · DTD Group.
 - Windows desktop support will use the Windows Wi-Fi Direct APIs.
 - macOS does not expose the same Windows/Android Wi-Fi Direct API. The Mac companion will use Apple's native peer-to-peer connectivity (Multipeer Connectivity / AWDL) for a direct local link. This is direct device-to-device communication, but it is not branded as Wi-Fi Direct by Apple.
 - The premium dashboard, transfer queue UI, device manager and settings are shared across the Tauri desktop frontend and Android WebView. Android retains native Wi-Fi Direct peer discovery through a small WebView bridge.
-- This UI milestone does not complete secure trust pairing, Mac/Windows peer adapters, encrypted sessions, automatic reconnection or file transfer. Those services are still required before the app can actually connect and move files. The UI intentionally does not fake transfer progress or mark a device trusted.
+- Native identity foundation: the desktop app creates a stable P-256 signing identity in the OS credential store (macOS Keychain / Windows Credential Manager through `keyring`); Android creates a P-256 key in Android Keystore. Both expose a SHA-256-derived device fingerprint and challenge-signing primitives. Private keys are not exposed to the WebView/UI.
+- The desktop app exposes commands to create/read its identity, sign a 32–256 byte challenge and verify a peer signature. Android exposes matching identity and signing bridge methods. This is cryptographic groundwork only: a full authenticated pairing exchange, explicit trust approval and trusted-peer persistence are not yet wired to a transport.
+- This milestone does not complete Mac/Windows peer discovery adapters, mutual pairing, encrypted sessions, automatic reconnection or actual file transfer. The UI intentionally does not fake transfer progress or mark a device trusted.
 
 ## Android
 Requirements: JDK 17, Android SDK 35, Gradle 8.9+.
