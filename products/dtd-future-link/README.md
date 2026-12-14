@@ -6,7 +6,8 @@ A Quality Product of DTD Gaming · DTD Group.
 - Android companion uses the native Android Wi-Fi Direct (Wi-Fi P2P) API for nearby peer discovery. It does not require the devices to join the same router.
 - Windows desktop support will use the Windows Wi-Fi Direct APIs.
 - macOS does not expose the same Windows/Android Wi-Fi Direct API. The Mac companion will use Apple's native peer-to-peer connectivity (Multipeer Connectivity / AWDL) for a direct local link. This is direct device-to-device communication, but it is not branded as Wi-Fi Direct by Apple.
-- The current milestone is discovery only on Android. Secure pairing, desktop peer adapters, encrypted sessions and file transfer are not complete or hardware-validated.
+- The premium dashboard, transfer queue UI, device manager and settings are shared across the Tauri desktop frontend and Android WebView. Android retains native Wi-Fi Direct peer discovery through a small WebView bridge.
+- This UI milestone does not complete secure trust pairing, Mac/Windows peer adapters, encrypted sessions, automatic reconnection or file transfer. Those services are still required before the app can actually connect and move files. The UI intentionally does not fake transfer progress or mark a device trusted.
 
 ## Android
 Requirements: JDK 17, Android SDK 35, Gradle 8.9+.
