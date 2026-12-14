@@ -1,3 +1,20 @@
+mod device_identity;
+
+#[tauri::command]
+fn get_or_create_device_identity() -> Result<device_identity::DeviceIdentity, String> {
+    device_identity::get_or_create_device_identity()
+}
+
+#[tauri::command]
+fn sign_pairing_challenge(challenge_hex: String) -> Result<String, String> {
+    device_identity::sign_pairing_challenge(challenge_hex)
+}
+
+#[tauri::command]
+fn verify_peer_signature(public_key_hex: String, challenge_hex: String, signature_hex: String) -> Result<bool, String> {
+    device_identity::verify_peer_signature(public_key_hex, challenge_hex, signature_hex)
+}
+
 #[tauri::command]
 fn direct_link_status() -> String {
     #[cfg(target_os = "windows")]
@@ -11,7 +28,12 @@ fn direct_link_status() -> String {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![direct_link_status])
+        .invoke_handler(tauri::generate_handler![
+            direct_link_status,
+            get_or_create_device_identity,
+            sign_pairing_challenge,
+            verify_peer_signature
+        ])
         .run(tauri::generate_context!())
         .expect("error while running DTD FUTURE LINK");
 }
