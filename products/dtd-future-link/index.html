@@ -44,7 +44,7 @@
   <article class="panel transfer-panel">
     <label class="drop-zone" for="file-picker" id="drop-zone"><span class="upload-orb">↑</span><b>Drop files here</b><span>or tap to browse photos, videos and documents</span><em>PHOTOS · VIDEOS · DOCUMENTS</em><input id="file-picker" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx"></label>
     <div class="queue-head"><div><b>Transfer queue</b><small id="queue-count">No files selected</small></div><button class="subtle-btn" id="clear-queue">Clear all</button></div>
-    <div id="file-queue" class="file-queue"><div class="queue-empty">Your selected files will appear here.</div></div>
+    <div id="file-queue" class="file-queue"><div class="queue-empty">Your selected files will appear here.</div></div><div id="transfer-progress" class="transfer-progress" hidden><div class="progress-label"><b id="progress-file">Preparing transfer…</b><span id="progress-percent">0%</span></div><div class="progress-track"><span id="progress-fill"></span></div><small id="progress-detail">Waiting for secure local connection</small></div><div id="transfer-success" class="transfer-success" hidden><span class="success-check">✓</span><div><b>Transfer complete</b><small id="success-detail">Your files arrived safely.</small></div></div>
     <div class="transfer-footer"><div><span class="muted">SEND TO</span><b id="target-device">No trusted Mac paired</b></div><button class="btn-primary" id="send-btn" disabled>Send files <span>→</span></button></div>
     <div class="inline-note" id="transfer-note">Pair your Mac first. File transport will activate when both companion services are connected.</div>
   </article>
