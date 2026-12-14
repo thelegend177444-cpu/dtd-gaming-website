@@ -137,6 +137,25 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun verifyPeerSignature(publicKeyHex: String, challengeHex: String, signatureHex: String): Boolean = try {
+            val encoded = decodeHex(publicKeyHex)
+            require(encoded.size == 65 && encoded[0] == 0x04.toByte()) { "Peer public key must be an uncompressed P-256 point." }
+            val params = AlgorithmParameters.getInstance("EC").apply {
+                init(ECGenParameterSpec("secp256r1"))
+            }.getParameterSpec(ECParameterSpec::class.java)
+            val point = ECPoint(BigInteger(1, encoded.copyOfRange(1, 33)), BigInteger(1, encoded.copyOfRange(33, 65)))
+            val publicKey = KeyFactory.getInstance("EC").generatePublic(ECPublicKeySpec(point, params))
+            val challenge = decodeHex(challengeHex)
+            require(challenge.size in 32..256) { "Pairing challenge must contain 32 to 256 bytes." }
+            val signature = decodeHex(signatureHex)
+            require(signature.size == 64) { "P-256 signature must contain 64 bytes." }
+            val verifier = Signature.getInstance("SHA256withECDSA")
+            verifier.initVerify(publicKey)
+            verifier.update(challenge)
+            verifier.verify(rawSignatureToDer(signature))
+        } catch (_: Exception) { false }
+
+        @JavascriptInterface
         fun discoverPeers() {
             runOnUiThread { ensureDiscoveryPermission() }
         }
