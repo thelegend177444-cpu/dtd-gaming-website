@@ -1,0 +1,58 @@
+name: DTD LINK Intel Mac DMG (Build Only)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/dtd-link-intel-build.yml"
+      - "projects/dtd-link/macos/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-intel-dmg:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout existing DTD LINK source
+        uses: actions/checkout@v4
+
+      - name: Build existing Swift app for Intel
+        working-directory: projects/dtd-link/macos
+        run: swift build -c release --arch x86_64
+
+      - name: Package DMG
+        working-directory: projects/dtd-link/macos
+        run: |
+          APP="$RUNNER_TEMP/DTD FUTURE LINK.app"
+          STAGING="$RUNNER_TEMP/dmg-staging"
+          mkdir -p "$APP/Contents/MacOS" "$STAGING"
+          cp .build/x86_64-apple-macosx/release/DTDLink "$APP/Contents/MacOS/DTDLink"
+          cat > "$APP/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CFBundleName</key><string>DTD FUTURE LINK</string>
+          <key>CFBundleDisplayName</key><string>DTD FUTURE LINK</string>
+          <key>CFBundleIdentifier</key><string>com.dtdgroup.link</string>
+          <key>CFBundleExecutable</key><string>DTDLink</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleShortVersionString</key><string>0.1.1</string>
+          <key>CFBundleVersion</key><string>2</string>
+          <key>LSMinimumSystemVersion</key><string>13.0</string>
+          <key>NSPrincipalClass</key><string>NSApplication</string>
+          <key>NSLocalNetworkUsageDescription</key><string>DTD FUTURE LINK uses your local network to transfer files between your devices.</string>
+          </dict></plist>
+          PLIST
+          cp -R "$APP" "$STAGING/"
+          ln -s /Applications "$STAGING/Applications"
+          hdiutil create -volname "DTD FUTURE LINK" -srcfolder "$STAGING" -ov -format UDZO "$RUNNER_TEMP/DTD-FUTURE-LINK-macOS.dmg"
+          file "$RUNNER_TEMP/DTD-FUTURE-LINK-macOS.dmg"
+
+      - name: Upload Intel DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dtd-link-intel-macos-dmg
+          path: ${{ runner.temp }}/DTD-FUTURE-LINK-macOS.dmg
+          if-no-files-found: error
+          retention-days: 14
