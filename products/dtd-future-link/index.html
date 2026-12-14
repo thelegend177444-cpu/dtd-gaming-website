@@ -1,32 +1,76 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050b18"><title>DTD FUTURE LINK</title><link rel="stylesheet" href="/src/styles.css"></head>
-<body><div class="app-shell">
-<aside class="rail"><a class="brand" href="#"><img src="/src/assets/dtd-gaming-mark.svg" alt="DTD"><span><b>DTD FUTURE LINK</b><small>DTD GROUP · CONNECTIVITY</small></span></a>
-<div class="rail-label">WORKSPACE</div><button class="nav active" data-view="overview"><i>⌂</i><span>Overview</span></button><button class="nav" data-view="devices"><i>▣</i><span>My devices</span></button><button class="nav" data-view="transfers"><i>⇄</i><span>File transfer</span></button><button class="nav" data-view="messages"><i>◌</i><span>Messages</span></button><button class="nav" data-view="features"><i>✧</i><span>Features</span></button>
-<div class="rail-bottom"><span class="online-dot"></span><div><b>LOCAL-FIRST MODE</b><small>No cloud · Direct link</small></div></div></aside>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f"><title>DTD FUTURE LINK</title>
+<link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <a class="brand" href="#"><span class="brand-mark">DTD</span><span><b>FUTURE LINK</b><small>A QUALITY PRODUCT OF DTD GROUP</small></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav active" data-view="home"><span>⌂</span> Dashboard</button>
+  <button class="nav" data-view="transfer"><span>⇄</span> Send files</button>
+  <button class="nav" data-view="devices"><span>▣</span> Devices</button>
+  <button class="nav" data-view="settings"><span>⚙</span> Settings</button>
+  <div class="sidebar-bottom"><i class="pulse"></i><span><b>LOCAL-FIRST</b><small>No cloud · Private transfer</small></span></div>
+</aside>
 <main class="main">
-<header class="topbar"><div><small class="eyebrow">DTD CONNECTIVITY SUITE / 001</small><h1 id="page-title">Your world, connected.</h1></div><div class="top-actions"><span class="version">EARLY ACCESS · v0.1.0</span><button class="icon-btn" id="settings" aria-label="Settings">⚙</button><div class="avatar">DTD</div></div></header>
-<section class="dashboard">
-<div class="left-stack">
-<article class="glass tool-card"><div class="section-kicker">QUICK ACCESS</div><h2>Smart tools</h2><button class="tool-row" data-action="devices"><span class="tool-icon">▣</span><span><b>Device manager</b><small>Discover nearby devices</small></span><i>↗</i></button><button class="tool-row" data-action="transfers"><span class="tool-icon">⇄</span><span><b>File exchange</b><small>Direct transfer · In progress</small></span><i>↗</i></button><button class="tool-row" data-action="messages"><span class="tool-icon">◌</span><span><b>Phone notifications</b><small>Roadmap feature</small></span><i>↗</i></button><button class="tool-row" data-action="features"><span class="tool-icon">⌘</span><span><b>Connection guide</b><small>Platform compatibility</small></span><i>↗</i></button></article>
-<article class="glass mini-card"><div class="section-kicker">YOUR PRIVACY</div><div class="privacy-mark">⌑</div><h3>Private by design.</h3><p>Your devices connect locally. No cloud account or relay is part of this product.</p><span class="safe-tag">● LOCAL NETWORK ONLY</span></article>
-</div>
-<section class="center-stage">
-<div class="stage-head"><span class="live-tag"><i></i> CONNECTION CORE</span><span class="stage-code">FL / 01</span></div>
-<div class="holo-wrap"><div class="halo halo-a"></div><div class="halo halo-b"></div><div class="halo halo-c"></div><div class="holo-grid"></div><div class="holo-core"><div class="core-orbit"></div><img src="/src/assets/dtd-gaming-mark.svg" alt="DTD connection core"><span>DTD</span></div><div class="node node-phone"><b>▯</b><small>ANDROID</small></div><div class="node node-laptop"><b>▱</b><small>DESKTOP</small></div><div class="beam"></div></div>
-<div class="assistant-copy"><div class="section-kicker">FUTURE LINK ASSISTANT</div><h2>Ready when you are.</h2><p>Bring your phone and computer closer. Start with nearby peer discovery.</p><div class="stage-actions"><button class="primary" id="pair">＋ Pair a device</button><button class="secondary" id="explore">Explore features ↗</button></div></div>
-<div class="connection-strip"><span><i class="online-dot"></i> LOCAL CONNECTION</span><b>NOT CONNECTED</b><small>Waiting for a trusted device</small></div>
+<header class="topbar"><div><div class="eyebrow">DTD CONNECTIVITY / SECURE LOCAL LINK</div><h1 id="page-title">Your devices, in sync.</h1></div><div class="top-right"><span class="build-tag">EARLY ACCESS</span><div class="user-mark">DTD</div></div></header>
+
+<section class="view active" id="view-home">
+  <div class="hero-grid">
+    <article class="panel connection-card">
+      <div class="card-top"><span class="eyebrow">CONNECTION STATUS</span><span class="status-chip" id="connection-chip"><i></i> NOT CONNECTED</span></div>
+      <div class="hero-copy"><div class="connection-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="core">DTD</div><span class="device-icon phone">▯</span><span class="device-icon laptop">▱</span></div>
+      <div><div class="eyebrow">YOUR PERSONAL LINK</div><h2 id="connection-title">Everything<br>starts with a link.</h2><p id="connection-copy">Pair your phone and Mac once. Your trusted device will be remembered for next time.</p><button class="btn-primary" id="connect-btn">＋ Connect a device</button></div></div>
+      <div class="connection-foot"><span><i class="pulse"></i> ENCRYPTED LOCAL NETWORK</span><span id="connection-foot-state">Waiting for a trusted device</span></div>
+    </article>
+    <article class="panel quick-panel"><div class="eyebrow">QUICK ACTIONS</div><h3>Move at your speed.</h3>
+      <button class="quick-action" data-go="transfer"><span class="action-icon">⇧</span><span><b>Send files</b><small>Photos, videos & documents</small></span><strong>↗</strong></button>
+      <button class="quick-action" data-go="devices"><span class="action-icon">▣</span><span><b>Manage devices</b><small>Your trusted ecosystem</small></span><strong>↗</strong></button>
+      <button class="quick-action" data-go="settings"><span class="action-icon">⚙</span><span><b>Connection settings</b><small>Auto-reconnect & privacy</small></span><strong>↗</strong></button>
+    </article>
+  </div>
+  <div class="section-heading"><div><div class="eyebrow">YOUR ECOSYSTEM</div><h2>Connected devices</h2></div><button class="subtle-btn" data-go="devices">Manage devices →</button></div>
+  <div class="device-grid" id="home-devices"><article class="device-card"><span class="device-visual">▱</span><div><b>My Mac</b><small>Waiting for first pairing</small></div><span class="device-state">OFFLINE</span></article><article class="device-card"><span class="device-visual">▯</span><div><b>Android phone</b><small>This device</small></div><span class="device-state current">THIS DEVICE</span></article></div>
+  <div class="section-heading"><div><div class="eyebrow">RECENT ACTIVITY</div><h2>Recent transfers</h2></div><button class="subtle-btn" data-go="transfer">View all →</button></div>
+  <article class="panel recent-panel" id="recent-list"><div class="empty-state"><span>⇄</span><div><b>No transfers yet</b><small>Your latest file activity will appear here.</small></div></div></article>
 </section>
-<div class="right-stack">
-<article class="glass status-card"><div class="card-head"><div><div class="section-kicker">DEVICE STATUS</div><h2>My ecosystem</h2></div><span class="count">0 / 02</span></div><div class="device-preview"><span class="device-symbol">▯</span><span><b>Android phone</b><small>Not connected</small></span><em>OFFLINE</em></div><div class="device-preview"><span class="device-symbol">▱</span><span><b>Mac / Windows</b><small>Desktop adapter in progress</small></span><em>OFFLINE</em></div><button class="text-link" data-action="devices">View all devices →</button></article>
-<article class="glass status-card"><div class="section-kicker">CONNECTION MODE</div><h2>Direct peer-to-peer</h2><div class="mode-visual"><span>ANDROID</span><div class="mode-line"><i></i><i></i><i></i></div><span>DESKTOP</span></div><p>Android Wi-Fi Direct discovery is implemented. Windows Wi-Fi Direct and macOS Apple peer-to-peer adapters are being developed.</p><span class="safe-tag">NO CLOUD · NO RELAY</span></article>
-<article class="glass insight-card"><div class="section-kicker">DEVELOPMENT STATUS</div><div class="progress-line"><span></span></div><div class="progress-caption"><b>Early access foundation</b><small>Core features still in development</small></div><button class="text-link" data-action="features">See roadmap →</button></article>
-</div></section>
-<section class="lower-grid"><article class="glass discovery" id="discovery-panel"><div class="card-head"><div><div class="section-kicker">NEARBY DEVICE DISCOVERY</div><h2>Find your devices</h2></div><span class="safe-tag">ANDROID P2P</span></div><p id="discovery-status">Android companion supports native Wi-Fi Direct peer discovery. Desktop adapters are the next milestone.</p><div id="device-list" class="device-list"><span class="muted">No devices found yet.</span></div><button class="secondary" id="scan-toggle" disabled>Desktop discovery · Coming soon</button></article>
-<article class="glass activity"><div class="section-kicker">TRANSFER ACTIVITY</div><h2>Nothing moving yet.</h2><div class="empty-transfer">⇄</div><p>Secure file transfer will unlock after trusted pairing and encrypted transport are complete.</p><button class="text-link" data-action="transfers">Transfer roadmap →</button></article></section>
-<footer><span>© 2026 DTD GAMING · DARE TO DREAM</span><b>A quality product of DTD Group</b><span>LOCAL-FIRST CONNECTIVITY</span></footer>
+
+<section class="view" id="view-transfer">
+  <div class="section-heading"><div><div class="eyebrow">FAST · PRIVATE · LOCAL</div><h2>Send files</h2><p class="muted">Choose what you want to move. No cloud upload, no size limits imposed by a cloud account.</p></div></div>
+  <article class="panel transfer-panel">
+    <label class="drop-zone" for="file-picker" id="drop-zone"><span class="upload-orb">↑</span><b>Drop files here</b><span>or tap to browse photos, videos and documents</span><em>PHOTOS · VIDEOS · DOCUMENTS</em><input id="file-picker" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx"></label>
+    <div class="queue-head"><div><b>Transfer queue</b><small id="queue-count">No files selected</small></div><button class="subtle-btn" id="clear-queue">Clear all</button></div>
+    <div id="file-queue" class="file-queue"><div class="queue-empty">Your selected files will appear here.</div></div>
+    <div class="transfer-footer"><div><span class="muted">SEND TO</span><b id="target-device">No trusted Mac paired</b></div><button class="btn-primary" id="send-btn" disabled>Send files <span>→</span></button></div>
+    <div class="inline-note" id="transfer-note">Pair your Mac first. File transport will activate when both companion services are connected.</div>
+  </article>
+</section>
+
+<section class="view" id="view-devices">
+  <div class="section-heading"><div><div class="eyebrow">YOUR TRUSTED ECOSYSTEM</div><h2>Device management</h2><p class="muted">Pair once, then let FUTURE LINK remember your trusted devices.</p></div><button class="btn-primary" id="add-device">＋ Add device</button></div>
+  <article class="panel device-manager"><div class="device-manager-icon">▱</div><div class="device-manager-copy"><b>Mac companion</b><small id="mac-device-desc">Not paired yet · Available when the Mac app is running</small><span class="device-state" id="mac-device-state">NOT PAIRED</span></div><button class="subtle-btn" id="pair-device">Pair device</button></article>
+  <article class="panel trust-panel"><div class="eyebrow">TRUST & RECONNECT</div><h3>One-time pairing. Automatic next time.</h3><p class="muted">After secure pairing, this device is saved as trusted. FUTURE LINK will try to reconnect automatically whenever both devices are available on the same local link.</p><div class="trust-steps"><span>01 <b>Pair securely</b></span><span>02 <b>Remember device</b></span><span>03 <b>Auto-reconnect</b></span></div></article>
+</section>
+
+<section class="view" id="view-settings">
+  <div class="section-heading"><div><div class="eyebrow">PREFERENCES & PRIVACY</div><h2>Premium settings</h2><p class="muted">Control how your devices find and trust each other.</p></div></div>
+  <article class="panel settings-panel">
+    <div class="setting-row"><div><b>Automatic reconnection</b><small>Reconnect to your trusted Mac when it becomes available.</small></div><label class="switch"><input type="checkbox" id="auto-reconnect" checked><span></span></label></div>
+    <div class="setting-row"><div><b>Remember trusted devices</b><small>Keep approved device identities on this device.</small></div><label class="switch"><input type="checkbox" id="remember-devices" checked><span></span></label></div>
+    <div class="setting-row"><div><b>Local network only</b><small>Keep file transfers on your private local connection.</small></div><span class="locked-tag">ALWAYS ON</span></div>
+    <div class="setting-row"><div><b>Transfer notifications</b><small>Show a notification when a transfer completes.</small></div><label class="switch"><input type="checkbox" id="transfer-notifications" checked><span></span></label></div>
+  </article>
+  <article class="panel about-panel"><div class="brand-mark">DTD</div><div><b>DTD FUTURE LINK</b><small>Version 0.2.0 · A quality product of DTD Group</small></div><span class="safe-label">LOCAL-FIRST</span></article>
+</section>
+<footer><span>© 2026 DTD GROUP · DARE TO DREAM</span><b>A quality product of DTD Group</b><span>PRIVATE BY DESIGN</span></footer>
 </main>
-<nav class="mobile-nav"><button class="active" data-view="overview">⌂<small>Home</small></button><button data-view="devices">▣<small>Devices</small></button><button data-view="transfers">⇄<small>Transfer</small></button><button data-view="features">✧<small>Explore</small></button></nav>
+<nav class="mobile-nav"><button class="active" data-view="home">⌂<small>Home</small></button><button data-view="transfer">⇧<small>Send</small></button><button data-view="devices">▣<small>Devices</small></button><button data-view="settings">⚙<small>Settings</small></button></nav>
 </div>
-<dialog id="info"><button id="close" class="dialog-close">×</button><div class="section-kicker">DTD FUTURE LINK</div><h2 id="dialog-title">Pairing is under development</h2><p id="dialog-copy">Android Wi-Fi Direct discovery is available in the companion source. Secure trust pairing and encrypted file transfer remain development milestones.</p><button class="primary" id="ok">Got it</button></dialog>
-<script type="module" src="/src/app.js"></script></body></html>
+<input type="file" id="camera-picker" hidden>
+<dialog id="notice"><button class="dialog-x" id="dialog-close">×</button><div class="eyebrow">DTD FUTURE LINK</div><h2 id="notice-title">Connect your Mac</h2><p id="notice-copy">Open FUTURE LINK on your Mac and pair securely once. The trusted device will be remembered for future sessions.</p><button class="btn-primary" id="notice-ok">Got it</button></dialog>
+<script type="module" src="./src/app.js"></script>
+</body></html>
