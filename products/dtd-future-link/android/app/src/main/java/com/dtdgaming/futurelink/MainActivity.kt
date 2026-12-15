@@ -17,6 +17,11 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.math.BigInteger
 import java.security.KeyPairGenerator
+import java.security.spec.ECPublicKeySpec
+import java.security.spec.ECPoint
+import java.security.spec.ECParameterSpec
+import java.security.KeyFactory
+import java.security.AlgorithmParameters
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.Signature
