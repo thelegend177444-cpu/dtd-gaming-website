@@ -89,6 +89,7 @@ pub fn verify_peer_signature(public_key_hex: String, challenge_hex: String, sign
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
     fn p256_identity_signature_round_trip() {
         let key = SigningKey::random(&mut OsRng);
@@ -103,5 +104,47 @@ mod tests {
         let input = [0x00, 0x1f, 0xa5, 0xff];
         assert_eq!(hex_decode(&hex_encode(&input)).unwrap(), input);
         assert!(hex_decode("xyz").is_err());
+    }
+
+    #[test]
+    fn peer_verifier_accepts_valid_signature_and_rejects_tampering() {
+        let key = SigningKey::random(&mut OsRng);
+        let public_key = hex_encode(key.verifying_key().to_encoded_point(false).as_bytes());
+        let challenge = [0x5au8; 32];
+        let challenge_hex = hex_encode(&challenge);
+        let signature: Signature = key.sign(&challenge);
+        let signature_hex = hex_encode(&signature.to_bytes());
+
+        assert_eq!(
+            verify_peer_signature(public_key.clone(), challenge_hex.clone(), signature_hex.clone()).unwrap(),
+            true
+        );
+
+        let mut altered_challenge = challenge;
+        altered_challenge[0] ^= 0x01;
+        assert_eq!(
+            verify_peer_signature(public_key.clone(), hex_encode(&altered_challenge), signature_hex.clone()).unwrap(),
+            false
+        );
+
+        let mut altered_signature = signature.to_bytes().to_vec();
+        altered_signature[0] ^= 0x01;
+        assert_eq!(
+            verify_peer_signature(public_key, challenge_hex, hex_encode(&altered_signature)).unwrap(),
+            false
+        );
+    }
+
+    #[test]
+    fn peer_verifier_rejects_invalid_public_key_and_short_challenge() {
+        let key = SigningKey::random(&mut OsRng);
+        let signature: Signature = key.sign(&[0x11u8; 32]);
+        let signature_hex = hex_encode(&signature.to_bytes());
+        assert!(verify_peer_signature("00".into(), hex_encode(&[0x11u8; 32]), signature_hex.clone()).is_err());
+        assert!(verify_peer_signature(
+            hex_encode(key.verifying_key().to_encoded_point(false).as_bytes()),
+            hex_encode(&[0x11u8; 31]),
+            signature_hex
+        ).is_err());
     }
 }
