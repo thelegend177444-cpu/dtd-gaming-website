@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - "feat/dtd-future-link-desktop"
+      - "feat/future-link-premium-ui"
     paths:
       - "products/dtd-future-link/**"
       - ".github/workflows/dtd-future-link-ci.yml"
