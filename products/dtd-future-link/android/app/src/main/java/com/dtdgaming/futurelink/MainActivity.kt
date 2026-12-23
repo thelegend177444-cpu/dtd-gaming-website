@@ -81,7 +81,14 @@ class MainActivity : Activity() {
             addJavascriptInterface(DtdBridge(), "DtdBridge")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    return request.url.scheme != "file"
+                    // The JavaScript bridge is privileged. Only packaged Android assets
+                    // may navigate inside this WebView; arbitrary file/content/network
+                    // pages must never inherit access to DtdBridge.
+                    val uri = request.url
+                    val isPackagedAsset = uri.scheme == "file" &&
+                        uri.host == "android_asset" &&
+                        uri.path?.startsWith("/") == true
+                    return !isPackagedAsset
                 }
             }
             webChromeClient = object : WebChromeClient() {
