@@ -59,10 +59,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish GitHub Release on v* tag
+      - name: Publish GitHub Release to public quantum-deck-releases repo on v* tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          repository: thelegend177444-cpu/quantum-deck-releases
           tag_name: ${{ github.ref_name }}
           name: Quantum Deck ${{ github.ref_name }} — DTD Gaming
           body: |
@@ -83,4 +84,4 @@ jobs:
           overwrite_files: true
           make_latest: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_REPO_TOKEN || secrets.GITHUB_TOKEN }}
