@@ -1,0 +1,86 @@
+name: Build & Release Quantum Deck APK
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Build QuantumDeck-DTDGaming.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up latest stable Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: quantum_deck_app
+        run: flutter pub get
+
+      - name: Analyze & run unit tests
+        working-directory: quantum_deck_app
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test
+
+      - name: Build release APK
+        working-directory: quantum_deck_app
+        run: flutter build apk --release
+
+      - name: Rename output APK
+        run: |
+          cp quantum_deck_app/build/app/outputs/flutter-apk/app-release.apk QuantumDeck-DTDGaming.apk
+          ls -lh QuantumDeck-DTDGaming.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuantumDeck-DTDGaming
+          path: QuantumDeck-DTDGaming.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release on v* tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Quantum Deck ${{ github.ref_name }} — DTD Gaming
+          body: |
+            ## Quantum Deck: Marriage Protocol (${{ github.ref_name }})
+
+            Official Android release build of **Quantum Deck: Marriage Protocol** by **DTD Gaming**.
+
+            ### Highlights
+            - Classic Nepali **21-Card Marriage** rules (3 decks, 2–5 players offline with smart AI bots)
+            - Ultra-futuristic dark obsidian command deck with brushed titanium & glass Quantum Cards
+            - Four Quantum Suits: **Plasma (♥)**, **Solar (♦)**, **Void (♠)**, **Cryo (♣)**
+            - Fan-out touch hand with drag-and-drop grouping & one-tap Auto-Sort (Suit / Sequence / Value)
+            - **SYSTEM OVERRIDE** laser sweep, holographic Tiplu reveal & top-down SHOW score tally
+
+            ### Installation
+            Download `QuantumDeck-DTDGaming.apk` below and install it on Android 7.0+.
+          files: QuantumDeck-DTDGaming.apk
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
