@@ -1,6 +1,8 @@
 #[cfg(not(target_os = "android"))]
 mod device_identity;
 
+mod protocol;
+
 #[cfg(not(target_os = "android"))]
 #[tauri::command]
 fn get_or_create_device_identity() -> Result<device_identity::DeviceIdentity, String> {
