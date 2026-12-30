@@ -171,6 +171,12 @@ GPL-3.0 reuse may impose obligations on a combined/distributed derivative work, 
 - Hardware matrix: Android ↔ Intel Mac, Android ↔ Apple Silicon Mac, Android ↔ Windows, then same-platform pairs.
 - CI success is necessary but not a substitute for real-device validation.
 
-## 10. Immediate next engineering task
+## 10. Phase 1 implementation status and next task
 
-Implement Phase 1 only after reviewing this baseline: add transport-independent, typed protocol models and a deterministic pairing state machine in the Rust core. Keep network listeners and file sending disabled. Do not change the existing UI branch or unrelated website files.
+Phase 1 baseline is now present on the architecture branch:
+
+- `src-tauri/src/protocol.rs` defines a versioned device hello, typed pairing states/errors, bounded invitation expiry, local approval and a crate-private gate for cryptographically verified peer approval.
+- Unit tests cover two-sided approval, peer-only approval, self-pairing, wrong peer identity, malformed key/nonce, unsupported protocol version, expiry, duplicate hello and invalid TTL.
+- `lib.rs` registers the transport-independent protocol module.
+
+This is a state-machine foundation, not a complete secure pairing implementation. The next task is to define and test canonical transcript encoding, fresh nonce generation/replay protection and signature verification integration with the existing P-256 identity service. Keep network listeners, trusted-peer persistence and file sending disabled until their own gates pass. Do not change the existing UI branch or unrelated website files.
