@@ -3,7 +3,9 @@
 //! Cryptographic verification and network I/O must happen in the native core before
 //! calling `record_verified_peer_approval`. The UI must never call this API directly.
 
+use p256::ecdsa::VerifyingKey;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 pub const PROTOCOL_VERSION: u16 = 1;
 pub const PAIRING_NONCE_HEX_LEN: usize = 64;
@@ -41,6 +43,7 @@ pub enum PairingError {
     TooManyCapabilities,
     InvalidCapability,
     PeerIdentityMismatch,
+    DeviceIdPublicKeyMismatch,
 }
 
 #[derive(Debug, Clone)]
@@ -104,6 +107,18 @@ impl PairingMachine {
         }
         if !is_hex(&hello.public_key_hex) || hello.public_key_hex.len() != 130 {
             return Err(PairingError::InvalidPublicKey);
+        }
+        let public_key_bytes = decode_hex(&hello.public_key_hex)
+            .ok_or(PairingError::InvalidPublicKey)?;
+        let verifying_key = VerifyingKey::from_sec1_bytes(&public_key_bytes)
+            .map_err(|_| PairingError::InvalidPublicKey)?;
+        let canonical_public_key = verifying_key.to_encoded_point(false);
+        if canonical_public_key.as_bytes() != public_key_bytes.as_slice() {
+            return Err(PairingError::InvalidPublicKey);
+        }
+        let expected_device_id = hex_encode(&Sha256::digest(canonical_public_key.as_bytes())[..16]);
+        if !hello.device_id.eq_ignore_ascii_case(&expected_device_id) {
+            return Err(PairingError::DeviceIdPublicKeyMismatch);
         }
         if !is_hex(&hello.nonce_hex) || hello.nonce_hex.len() != PAIRING_NONCE_HEX_LEN {
             return Err(PairingError::InvalidNonce);
@@ -194,18 +209,46 @@ impl PairingMachine {
 }
 
 fn is_hex(value: &str) -> bool {
-    value.bytes().all(|byte| byte.is_ascii_hexdigit())
+    !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+fn decode_hex(value: &str) -> Option<Vec<u8>> {
+    if value.len() % 2 != 0 { return None; }
+    value.as_bytes().chunks_exact(2).map(|pair| {
+        let digit = |c: u8| -> Option<u8> {
+            match c {
+                b'0'..=b'9' => Some(c - b'0'),
+                b'a'..=b'f' => Some(c - b'a' + 10),
+                b'A'..=b'F' => Some(c - b'A' + 10),
+                _ => None,
+            }
+        };
+        Some((digit(pair[0])? << 4) | digit(pair[1])?)
+    }).collect()
+}
+
+fn hex_encode(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push(HEX[(byte >> 4) as usize] as char);
+        out.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    out
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    const TEST_PUBLIC_KEY_HEX: &str = "046b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c2964fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f";
+    const TEST_DEVICE_ID: &str = "698bea63dc44a344663ff1429aea1084";
+
     fn hello(device_id: &str) -> DeviceHello {
         DeviceHello {
             protocol_version: PROTOCOL_VERSION,
-            device_id: device_id.into(),
-            public_key_hex: "04".to_owned() + &"ab".repeat(64),
+            device_id: if device_id == "peer-device" { TEST_DEVICE_ID.into() } else { device_id.into() },
+            public_key_hex: TEST_PUBLIC_KEY_HEX.into(),
             nonce_hex: "cd".repeat(32),
             capabilities: vec!["file-transfer".into()],
         }
@@ -239,8 +282,10 @@ mod tests {
     #[test]
     fn rejects_self_pairing_and_wrong_peer_approval() {
         let mut pairing = machine();
+        let mut self_hello = hello("peer-device");
+        self_hello.device_id = "local-device".into();
         assert_eq!(
-            pairing.receive_peer_hello(hello("local-device"), 2_000),
+            pairing.receive_peer_hello(self_hello, 2_000),
             Err(PairingError::SelfPairing)
         );
 
@@ -262,11 +307,26 @@ mod tests {
         bad_key.public_key_hex = "not-a-key".into();
         assert_eq!(pairing.receive_peer_hello(bad_key, 2_000), Err(PairingError::InvalidPublicKey));
 
+        let mut invalid_point = hello("peer-device");
+        invalid_point.public_key_hex = "04".to_owned() + &"00".repeat(64);
+        assert_eq!(pairing.receive_peer_hello(invalid_point, 2_000), Err(PairingError::InvalidPublicKey));
+
         let mut wrong_version = hello("peer-device");
         wrong_version.protocol_version += 1;
         assert_eq!(
             pairing.receive_peer_hello(wrong_version, 2_000),
             Err(PairingError::UnsupportedProtocol)
+        );
+    }
+
+    #[test]
+    fn rejects_device_id_not_bound_to_public_key() {
+        let mut pairing = machine();
+        let mut mismatched = hello("peer-device");
+        mismatched.device_id = "00112233445566778899aabbccddeeff".into();
+        assert_eq!(
+            pairing.receive_peer_hello(mismatched, 2_000),
+            Err(PairingError::DeviceIdPublicKeyMismatch)
         );
     }
 
