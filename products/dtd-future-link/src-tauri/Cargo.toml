@@ -16,9 +16,9 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+p256 = { version = "0.13", features = ["ecdsa"] }
+sha2 = "0.10"
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 keyring = "3"
-p256 = { version = "0.13", features = ["ecdsa"] }
 rand_core = { version = "0.6", features = ["getrandom"] }
-sha2 = "0.10"
