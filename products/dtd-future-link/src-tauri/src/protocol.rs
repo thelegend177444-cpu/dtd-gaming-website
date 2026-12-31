@@ -267,7 +267,7 @@ mod tests {
         pairing.approve_local(3_000).unwrap();
         assert_eq!(pairing.state(), PairingState::AwaitingPeerApproval);
 
-        pairing.record_verified_peer_approval("peer-device", 4_000).unwrap();
+        pairing.record_verified_peer_approval(TEST_DEVICE_ID, 4_000).unwrap();
         assert_eq!(pairing.state(), PairingState::Trusted);
     }
 
@@ -275,7 +275,7 @@ mod tests {
     fn peer_approval_alone_never_trusts_device() {
         let mut pairing = machine();
         pairing.receive_peer_hello(hello("peer-device"), 2_000).unwrap();
-        pairing.record_verified_peer_approval("peer-device", 3_000).unwrap();
+        pairing.record_verified_peer_approval(TEST_DEVICE_ID, 3_000).unwrap();
         assert_eq!(pairing.state(), PairingState::AwaitingLocalApproval);
     }
 
@@ -349,7 +349,7 @@ mod tests {
             Err(PairingError::InvalidState)
         );
         pairing.approve_local(3_000).unwrap();
-        pairing.record_verified_peer_approval("peer-device", 4_000).unwrap();
+        pairing.record_verified_peer_approval(TEST_DEVICE_ID, 4_000).unwrap();
         assert_eq!(pairing.approve_local(5_000), Err(PairingError::InvalidState));
     }
 
