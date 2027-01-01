@@ -241,7 +241,7 @@ fn hex_encode(bytes: &[u8]) -> String {
 mod tests {
     use super::*;
 
-    const TEST_PUBLIC_KEY_HEX: &str = "046b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c2964fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f";
+    const TEST_PUBLIC_KEY_HEX: &str = "046b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c2964fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5";
     const TEST_DEVICE_ID: &str = "698bea63dc44a344663ff1429aea1084";
 
     fn hello(device_id: &str) -> DeviceHello {
