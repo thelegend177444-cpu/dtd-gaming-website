@@ -163,3 +163,34 @@ dialog p{color:#9bb2a3}
  body:before,body:after{display:none}
  .connection-art:before,.connection-art:after{animation:none}
 }
+
+
+/* Cinematic globe / hologram refinement */
+.connection-art{transform-style:preserve-3d;animation:camera-drift 12s ease-in-out infinite}
+.core{position:relative;overflow:hidden;isolation:isolate}
+.core:before{
+ content:"";position:absolute;inset:8px;border-radius:50%;z-index:-1;
+ border:1px solid rgba(38,231,233,.55);
+ background:
+  repeating-linear-gradient(0deg,transparent 0 10px,rgba(38,231,233,.38) 11px,transparent 12px),
+  repeating-linear-gradient(90deg,transparent 0 13px,rgba(38,231,233,.30) 14px,transparent 15px),
+  radial-gradient(circle at 34% 28%,rgba(242,212,59,.38),transparent 22%),
+  radial-gradient(circle at 50% 50%,#0c4b4b 0,#061719 65%,#020607 100%);
+ box-shadow:inset -12px -8px 22px rgba(0,0,0,.75),inset 5px 4px 15px rgba(38,231,233,.24),0 0 18px rgba(38,231,233,.24);
+ animation:globe-turn 18s linear infinite;
+}
+.core:after{
+ content:"";position:absolute;top:17%;left:20%;width:8px;height:8px;border-radius:50%;
+ background:var(--gold);box-shadow:0 0 12px var(--gold),0 0 25px rgba(242,212,59,.55);
+ animation:node-pulse 2.8s ease-in-out infinite;
+}
+.connection-art .orbit-one:after,.connection-art .orbit-two:after{
+ content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--gold);
+ box-shadow:0 0 10px var(--gold);top:18%;left:18%;
+}
+.connection-art .orbit-two:after{background:var(--cyan);box-shadow:0 0 10px var(--cyan);top:78%;left:78%}
+.connection-card .eyebrow{ text-shadow:0 0 10px rgba(242,212,59,.2) }
+@keyframes globe-turn{to{transform:rotate(360deg)}}
+@keyframes node-pulse{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.5)}}
+@keyframes camera-drift{0%,100%{transform:translate3d(0,0,0) rotateY(-2deg)}50%{transform:translate3d(0,-4px,0) rotateY(3deg)}}
+@media(prefers-reduced-motion:reduce){.connection-art,.core:before,.core:after{animation:none}}
