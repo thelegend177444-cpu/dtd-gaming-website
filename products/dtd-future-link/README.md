@@ -1,6 +1,9 @@
 # DTD FUTURE LINK
 A Quality Product of DTD Gaming · DTD Group.
 
+## TwinDesk feature parity
+The complete functional target and verified implementation status are tracked in [docs/TWINDESK-PARITY-ROADMAP.md](docs/TWINDESK-PARITY-ROADMAP.md). TwinDesk is the feature reference; the futuristic DTD UI must not remove or simplify its capabilities. This roadmap is a requirements inventory, not a claim that the listed features are already implemented.
+
 ## Connection architecture
 - Local-first and cloud-free. No cloud relay, remote AI API or account service.
 - Android companion uses the native Android Wi-Fi Direct (Wi-Fi P2P) API for nearby peer discovery. It does not require the devices to join the same router.
