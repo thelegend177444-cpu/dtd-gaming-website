@@ -14,3 +14,4 @@
 | Cloud relay / sync | Excluded | Excluded | Excluded | Out of scope |
 
 Android features must respect runtime permissions, default-role requirements, accessibility policy, MediaProjection consent and Play policy. No root access is assumed. Local AI must not send content to remote APIs.
+\n\n> This short matrix is a high-level summary only. The complete TwinDesk feature-by-feature parity inventory, current verified baseline, platform notes and implementation phases are maintained in [TWINDESK-PARITY-ROADMAP.md](TWINDESK-PARITY-ROADMAP.md). Do not treat planned or visible UI controls as completed features.\n
