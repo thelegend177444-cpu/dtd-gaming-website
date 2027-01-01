@@ -2,6 +2,7 @@
 mod device_identity;
 
 mod protocol;
+mod pairing_transcript;
 
 #[cfg(not(target_os = "android"))]
 #[tauri::command]
