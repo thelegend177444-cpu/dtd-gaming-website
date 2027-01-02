@@ -1,5 +1,11 @@
+mod capabilities;
 #[cfg(not(target_os = "android"))]
 mod device_identity;
+
+#[tauri::command]
+fn get_capability_manifest() -> capabilities::CapabilityManifest {
+    capabilities::manifest()
+}
 
 #[cfg(not(target_os = "android"))]
 #[tauri::command]
@@ -34,6 +40,7 @@ fn direct_link_status() -> String {
 pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
+            get_capability_manifest,
             direct_link_status,
             get_or_create_device_identity,
             sign_pairing_challenge,
@@ -47,6 +54,7 @@ pub fn run() {
 #[tauri::mobile_entry_point]
 pub fn run() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![get_capability_manifest])
         .run(tauri::generate_context!())
         .expect("error while running DTD FUTURE LINK");
 }

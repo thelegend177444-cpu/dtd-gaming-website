@@ -46,3 +46,41 @@ async function loadLocalIdentity(){
   }
 }
 loadLocalIdentity();
+
+
+async function loadCapabilityManifest(){
+  const list=$("#capability-list");
+  if(!list)return;
+  try{
+    let manifest=null;
+    if(window.DtdBridge&&typeof window.DtdBridge.getCapabilityManifest==="function"){
+      manifest=JSON.parse(window.DtdBridge.getCapabilityManifest());
+    }else if(window.__TAURI__?.core?.invoke){
+      manifest=await window.__TAURI__.core.invoke("get_capability_manifest");
+    }
+    if(!manifest||!Array.isArray(manifest.capabilities))throw new Error("Native capability service is unavailable.");
+    list.replaceChildren();
+    const heading=document.createElement("div");
+    heading.className="capability-platform";
+    heading.textContent="PROTOCOL v"+manifest.protocol_version+" · "+String(manifest.platform||"unknown").toUpperCase();
+    list.appendChild(heading);
+    manifest.capabilities.forEach(capability=>{
+      const row=document.createElement("div");
+      row.className="capability-row";
+      const copy=document.createElement("div");
+      const title=document.createElement("b");
+      title.textContent=String(capability.id||"feature").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+      const detail=document.createElement("small");
+      detail.textContent=capability.detail||"No native status details provided.";
+      copy.append(title,detail);
+      const state=document.createElement("span");
+      state.className="capability-state state-"+String(capability.state||"planned");
+      state.textContent=String(capability.state||"planned").replaceAll("_"," ").toUpperCase();
+      row.append(copy,state);
+      list.appendChild(row);
+    });
+  }catch(error){
+    list.textContent="Native capability status unavailable · "+(error?.message||"Bridge not connected");
+  }
+}
+loadCapabilityManifest();

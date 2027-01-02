@@ -14,13 +14,14 @@ TwinDesk is licensed under GNU GPL-3.0. This document records feature requiremen
 | Shared dashboard / Send Files / Devices / Settings shell | UI exists; not a complete feature set |
 | Android nearby peer discovery | Native Wi-Fi Direct discovery and peer listing exist; no authenticated connection |
 | Device identity | P-256 identity and signature primitives exist on desktop and Android |
+| Capability reporting | Versioned Rust manifest exposed to Tauri desktop/Android and displayed in shared UI; does not imply feature availability |
 | Trusted pairing / trusted peer storage | Not implemented |
 | macOS peer discovery / Windows Wi-Fi Direct adapter | Not implemented |
 | Encrypted authenticated sessions | Not implemented |
 | Real file transfer | Not implemented; queue is UI only |
 | Other TwinDesk capabilities below | Not implemented unless explicitly marked otherwise |
 
-A visible control, mock state, placeholder, or planned API is not evidence that a feature works. Never display fake connected states, transfer progress, completion, trust, or device capability.
+A versioned native capability manifest now reports each feature as available, permission-required or planned; it is a status contract, not evidence that a planned feature works. A visible control, mock state, placeholder, or planned API is not evidence that a feature works. Never display fake connected states, transfer progress, completion, trust, or device capability.
 
 ## Feature parity inventory
 

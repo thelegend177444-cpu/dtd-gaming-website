@@ -2,7 +2,7 @@
 A Quality Product of DTD Gaming · DTD Group.
 
 ## TwinDesk feature parity
-The complete functional target and verified implementation status are tracked in [docs/TWINDESK-PARITY-ROADMAP.md](docs/TWINDESK-PARITY-ROADMAP.md). The proposed security handshake and transport design are in [docs/PAIRING-AND-TRANSPORT-DESIGN.md](docs/PAIRING-AND-TRANSPORT-DESIGN.md). TwinDesk is the feature reference; the futuristic DTD UI must not remove or simplify its capabilities. These documents are requirements/design only, not a claim that the listed features are already implemented.
+The complete functional target and verified implementation status are tracked in [docs/TWINDESK-PARITY-ROADMAP.md](docs/TWINDESK-PARITY-ROADMAP.md). The upstream-to-DTD module mapping and staged porting gates are in [docs/TWINDESK-SOURCE-MAP.md](docs/TWINDESK-SOURCE-MAP.md). The proposed security handshake and transport design are in [docs/PAIRING-AND-TRANSPORT-DESIGN.md](docs/PAIRING-AND-TRANSPORT-DESIGN.md). TwinDesk is the feature reference; the futuristic DTD UI must not remove or simplify its capabilities. These documents are requirements/design only, not a claim that the listed features are already implemented.
 
 ## Connection architecture
 - Local-first and cloud-free. No cloud relay, remote AI API or account service.
