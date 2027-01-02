@@ -2,6 +2,7 @@
 | Feature | macOS | Windows | Android companion | Status |
 |---|---|---|---|---|
 | DTD desktop shell | Source | Source | N/A | First milestone |
+| Native capability manifest | Tauri command | Tauri command | Tauri + Android bridge | Implemented; status-only, not feature parity |
 | Local discovery / QR pairing | Planned | Planned | Planned | Not implemented |
 | Encrypted local sessions | Planned | Planned | Planned | Security gate |
 | File and folder transfer | Planned | Planned | Planned | Not implemented |
