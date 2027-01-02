@@ -14,6 +14,7 @@ TwinDesk is licensed under GNU GPL-3.0. This document records feature requiremen
 | Shared dashboard / Send Files / Devices / Settings shell | UI exists; not a complete feature set |
 | Android nearby peer discovery | Native Wi-Fi Direct discovery and peer listing exist; no authenticated connection |
 | Device identity | P-256 identity and signature primitives exist on desktop and Android |
+| Capability reporting | Versioned Rust manifest exposed to Tauri desktop/Android and displayed in shared UI; does not imply feature availability |
 | Trusted pairing / trusted peer storage | Not implemented |
 | macOS peer discovery / Windows Wi-Fi Direct adapter | Not implemented |
 | Encrypted authenticated sessions | Not implemented |
