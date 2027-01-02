@@ -21,7 +21,7 @@ TwinDesk is licensed under GNU GPL-3.0. This document records feature requiremen
 | Real file transfer | Not implemented; queue is UI only |
 | Other TwinDesk capabilities below | Not implemented unless explicitly marked otherwise |
 
-A visible control, mock state, placeholder, or planned API is not evidence that a feature works. Never display fake connected states, transfer progress, completion, trust, or device capability.
+A versioned native capability manifest now reports each feature as available, permission-required or planned; it is a status contract, not evidence that a planned feature works. A visible control, mock state, placeholder, or planned API is not evidence that a feature works. Never display fake connected states, transfer progress, completion, trust, or device capability.
 
 ## Feature parity inventory
 
