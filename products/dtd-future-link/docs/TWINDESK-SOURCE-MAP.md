@@ -72,6 +72,6 @@ DTD currently has a compact Tauri app (`src/app.js`, `src/styles.css`, `src-taur
 
 ## Current scope truth
 
-At this checkpoint, DTD's verified foundation is limited to its UI shell, Android Wi-Fi Direct peer listing and P-256 identity/signature primitives. Pairing, trust persistence, macOS/Windows discovery, encrypted transport, reconnect, file transfer and all other TwinDesk feature families remain unimplemented unless a later test report explicitly verifies them.
+At this checkpoint, DTD has its UI shell, Android Wi-Fi Direct peer listing, P-256 identity/signature primitives, and a versioned native capability manifest displayed in the shared UI. The manifest reports planned features truthfully; it is not a transport/session implementation. Pairing, trust persistence, macOS/Windows discovery, encrypted transport, reconnect, file transfer and all other TwinDesk feature families remain unimplemented unless a later test report explicitly verifies them.
 
 This document is a source map and implementation plan, not a claim of feature parity or a legal opinion on GPL compatibility.
