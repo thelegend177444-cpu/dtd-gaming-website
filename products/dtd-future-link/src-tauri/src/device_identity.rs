@@ -24,6 +24,9 @@ fn hex_encode(bytes: &[u8]) -> String {
 }
 
 fn hex_decode(value: &str) -> Result<Vec<u8>, String> {
+    // Bound all bridge inputs before allocation/decoding. The largest accepted
+    // value is a 256-byte pairing challenge (512 hexadecimal characters).
+    if value.len() > 512 { return Err("Hex input exceeds the 256-byte limit.".into()); }
     if value.len() % 2 != 0 { return Err("Hex input must have an even number of characters.".into()); }
     value.as_bytes().chunks_exact(2).map(|pair| {
         let digit = |c: u8| -> Result<u8, String> {
@@ -77,6 +80,10 @@ pub fn sign_pairing_challenge(challenge_hex: String) -> Result<String, String> {
 }
 
 pub fn verify_peer_signature(public_key_hex: String, challenge_hex: String, signature_hex: String) -> Result<bool, String> {
+    // P-256 SEC1 uncompressed public key = 65 bytes; IEEE-P1363 signature = 64.
+    // Enforce exact lengths before invoking crypto parsers.
+    if public_key_hex.len() != 130 { return Err("Peer public key must be a 65-byte uncompressed P-256 point.".into()); }
+    if signature_hex.len() != 128 { return Err("P-256 signature must contain exactly 64 bytes.".into()); }
     let public_key = hex_decode(&public_key_hex)?;
     let challenge = hex_decode(&challenge_hex)?;
     let signature = hex_decode(&signature_hex)?;
@@ -100,10 +107,11 @@ mod tests {
     }
 
     #[test]
-    fn hex_round_trip_and_rejects_bad_input() {
+    fn hex_round_trip_and_rejects_bad_or_oversized_input() {
         let input = [0x00, 0x1f, 0xa5, 0xff];
         assert_eq!(hex_decode(&hex_encode(&input)).unwrap(), input);
         assert!(hex_decode("xyz").is_err());
+        assert!(hex_decode(&"aa".repeat(257)).is_err());
     }
 
     #[test]
@@ -133,6 +141,13 @@ mod tests {
             verify_peer_signature(public_key, challenge_hex, hex_encode(&altered_signature)).unwrap(),
             false
         );
+    }
+
+    #[test]
+    fn peer_verifier_rejects_wrong_key_and_signature_lengths() {
+        assert!(verify_peer_signature("00".into(), "11".repeat(32), "22".repeat(64)).is_err());
+        assert!(verify_peer_signature("04".repeat(65), "11".repeat(32), "22".repeat(63)).is_err());
+        assert!(verify_peer_signature("04".repeat(65), "11".repeat(32), "22".repeat(65)).is_err());
     }
 
     #[test]
