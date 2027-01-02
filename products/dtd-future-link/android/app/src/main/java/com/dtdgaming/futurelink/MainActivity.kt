@@ -1,68 +1,290 @@
 package com.dtdgaming.futurelink
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.net.wifi.p2p.WifiP2pConfig
+import android.graphics.Color
+import android.net.Uri
 import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Build
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import java.math.BigInteger
+import java.security.KeyPairGenerator
+import java.security.spec.ECPublicKeySpec
+import java.security.spec.ECPoint
+import java.security.spec.ECParameterSpec
+import java.security.KeyFactory
+import java.security.AlgorithmParameters
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+import java.security.interfaces.ECPublicKey
 import android.os.Bundle
-import android.graphics.Color
-import android.view.Gravity
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : Activity() {
-    private lateinit var manager: WifiP2pManager
-    private lateinit var channel: WifiP2pManager.Channel
-    private lateinit var status: TextView
-    private lateinit var peersContainer: LinearLayout
+    private lateinit var webView: WebView
+    private lateinit var wifiManager: WifiP2pManager
+    private lateinit var wifiChannel: WifiP2pManager.Channel
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var receiverRegistered = false
-    private val permissionRequest = 4102
+    private val fileRequestCode = 7204
+    private val permissionRequestCode = 4102
+    private val identityAlias = "dtd-future-link-device-identity-p256-v1"
 
-    private val receiver = object : BroadcastReceiver() {
+    private val wifiReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION -> {
                     val enabled = intent.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE, -1) == WifiP2pManager.WIFI_P2P_STATE_ENABLED
-                    status.text = if (enabled) "Wi-Fi Direct is available. Search for nearby peers." else "Turn on Wi-Fi to use Wi-Fi Direct."
+                    publishDiscovery(if (enabled) "Wi-Fi Direct is ready. Searching for nearby peers…" else "Turn on Wi-Fi to discover nearby devices.", JSONArray())
                 }
                 WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION -> requestPeers()
-                WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION -> requestConnectionInfo()
             }
         }
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(5, 11, 24)
-        window.navigationBarColor = Color.rgb(5, 11, 24)
-        manager = getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
-        channel = manager.initialize(this, mainLooper, null)
+        window.statusBarColor = Color.rgb(7, 17, 31)
+        window.navigationBarColor = Color.rgb(7, 17, 31)
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(28, 42, 28, 24)
-            setBackgroundColor(Color.rgb(5, 11, 24))
+        wifiManager = getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
+        wifiChannel = wifiManager.initialize(this, mainLooper, null)
+
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.rgb(7, 17, 31))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.allowContentAccess = true
+            settings.allowFileAccessFromFileURLs = false
+            settings.allowUniversalAccessFromFileURLs = false
+            settings.mediaPlaybackRequiresUserGesture = true
+            addJavascriptInterface(DtdBridge(), "DtdBridge")
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    // The JavaScript bridge is privileged. Only packaged Android assets
+                    // may navigate inside this WebView; arbitrary file/content/network
+                    // pages must never inherit access to DtdBridge.
+                    val uri = request.url
+                    val isPackagedAsset = uri.scheme == "file" &&
+                        uri.host == "android_asset" &&
+                        uri.path?.startsWith("/") == true
+                    return !isPackagedAsset
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                    fileCallback?.onReceiveValue(null)
+                    fileCallback = callback
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    }
+                    return try {
+                        startActivityForResult(intent, fileRequestCode)
+                        true
+                    } catch (_: Exception) {
+                        fileCallback = null
+                        false
+                    }
+                }
+            }
         }
-        val title = TextView(this).apply { text = "DTD FUTURE LINK"; textSize = 25f; setTextColor(Color.rgb(150, 235, 255)); gravity = Gravity.CENTER }
-        val subtitle = TextView(this).apply { text = "DTD GAMING · WI-FI DIRECT"; textSize = 12f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER; setPadding(0, 10, 0, 30) }
-        status = TextView(this).apply { text = "Ready to discover nearby Wi-Fi Direct devices."; textSize = 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(0, 18, 0, 24) }
-        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        actions.addView(Button(this).apply { text = "Find nearby"; setOnClickListener { ensurePermissionsAndDiscover() } })
-        actions.addView(Button(this).apply { text = "Disconnect"; setOnClickListener { disconnectPeer() } })
-        peersContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(4, 22, 4, 20) }
-        val note = TextView(this).apply { text = "DIRECT PEER-TO-PEER · NO ROUTER OR CLOUD REQUIRED\nSelect a discovered device to request a Wi-Fi Direct connection. App-level QR verification and encrypted file transfer are still under development."; textSize = 12f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER; setPadding(0, 22, 0, 0) }
-        root.addView(title); root.addView(subtitle); root.addView(status); root.addView(actions); root.addView(peersContainer); root.addView(note)
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(FrameLayout(this).apply {
+            setBackgroundColor(Color.rgb(7, 17, 31))
+            addView(webView, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+        })
+        webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    inner class DtdBridge {
+        @JavascriptInterface
+        fun getDeviceIdentity(): String = try {
+            val identity = loadOrCreateIdentity()
+            JSONObject()
+                .put("device_id", identity.first)
+                .put("public_key_hex", identity.second)
+                .put("algorithm", "ECDSA-P256-SHA256")
+                .put("provider", "Android Keystore")
+                .toString()
+        } catch (error: Exception) {
+            JSONObject().put("error", error.message ?: "Secure identity unavailable").toString()
+        }
+
+        @JavascriptInterface
+        fun signPairingChallenge(challengeHex: String): String = try {
+            val challenge = decodeHex(challengeHex)
+            require(challenge.size in 32..256) { "Pairing challenge must contain 32 to 256 bytes." }
+            val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            val privateKey = store.getKey(identityAlias, null) as java.security.PrivateKey
+            val signer = Signature.getInstance("SHA256withECDSA")
+            signer.initSign(privateKey)
+            signer.update(challenge)
+            encodeHex(derSignatureToRaw(signer.sign()))
+        } catch (error: Exception) {
+            JSONObject().put("error", error.message ?: "Could not sign pairing challenge").toString()
+        }
+
+        @JavascriptInterface
+        fun verifyPeerSignature(publicKeyHex: String, challengeHex: String, signatureHex: String): Boolean = try {
+            val encoded = decodeHex(publicKeyHex)
+            require(encoded.size == 65 && encoded[0] == 0x04.toByte()) { "Peer public key must be an uncompressed P-256 point." }
+            val params = AlgorithmParameters.getInstance("EC").apply {
+                init(ECGenParameterSpec("secp256r1"))
+            }.getParameterSpec(ECParameterSpec::class.java)
+            val point = ECPoint(BigInteger(1, encoded.copyOfRange(1, 33)), BigInteger(1, encoded.copyOfRange(33, 65)))
+            val publicKey = KeyFactory.getInstance("EC").generatePublic(ECPublicKeySpec(point, params))
+            val challenge = decodeHex(challengeHex)
+            require(challenge.size in 32..256) { "Pairing challenge must contain 32 to 256 bytes." }
+            val signature = decodeHex(signatureHex)
+            require(signature.size == 64) { "P-256 signature must contain 64 bytes." }
+            val verifier = Signature.getInstance("SHA256withECDSA")
+            verifier.initVerify(publicKey)
+            verifier.update(challenge)
+            verifier.verify(rawSignatureToDer(signature))
+        } catch (_: Exception) { false }
+
+        @JavascriptInterface
+        fun discoverPeers() {
+            runOnUiThread { ensureDiscoveryPermission() }
+        }
+    }
+
+
+    private fun loadOrCreateIdentity(): Pair<String, String> {
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        if (!store.containsAlias(identityAlias)) {
+            val generator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
+            val spec = KeyGenParameterSpec.Builder(
+                identityAlias,
+                KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY
+            )
+                .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
+                .setDigests(KeyProperties.DIGEST_SHA256)
+                .setUserAuthenticationRequired(false)
+                .build()
+            generator.initialize(spec)
+            generator.generateKeyPair()
+        }
+        val certificate = store.getCertificate(identityAlias)
+            ?: throw IllegalStateException("Android Keystore identity certificate is missing.")
+        val publicKey = certificate.publicKey as ECPublicKey
+        val point = byteArrayOf(0x04) + fixedUnsigned(publicKey.w.affineX, 32) + fixedUnsigned(publicKey.w.affineY, 32)
+        val fingerprint = MessageDigest.getInstance("SHA-256").digest(point).copyOfRange(0, 16)
+        return Pair(encodeHex(fingerprint), encodeHex(point))
+    }
+
+    private fun fixedUnsigned(value: BigInteger, size: Int): ByteArray {
+        val raw = value.toByteArray().let { if (it.size > size && it[0] == 0.toByte()) it.copyOfRange(1, it.size) else it }
+        require(raw.size <= size) { "Unexpected EC public key coordinate size." }
+        return ByteArray(size - raw.size) + raw
+    }
+
+    private fun decodeHex(value: String): ByteArray {
+        require(value.length % 2 == 0) { "Invalid hex challenge." }
+        return value.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+    }
+
+    private fun encodeHex(value: ByteArray): String = value.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
+    private fun rawSignatureToDer(raw: ByteArray): ByteArray {
+        require(raw.size == 64) { "P-256 signature must contain 64 bytes." }
+        fun integerPart(bytes: ByteArray): ByteArray {
+            var first = 0
+            while (first < bytes.size - 1 && bytes[first] == 0.toByte()) first++
+            val value = bytes.copyOfRange(first, bytes.size)
+            return if ((value[0].toInt() and 0x80) != 0) byteArrayOf(0) + value else value
+        }
+        val r = integerPart(raw.copyOfRange(0, 32))
+        val s = integerPart(raw.copyOfRange(32, 64))
+        val body = byteArrayOf(0x02, r.size.toByte()) + r + byteArrayOf(0x02, s.size.toByte()) + s
+        return byteArrayOf(0x30, body.size.toByte()) + body
+    }
+
+    private fun derSignatureToRaw(der: ByteArray): ByteArray {
+        require(der.size >= 8 && der[0] == 0x30.toByte()) { "Invalid ECDSA signature." }
+        var offset = 2
+        require(der[offset++] == 0x02.toByte()) { "Invalid ECDSA signature R." }
+        val rLength = der[offset++].toInt() and 0xff
+        val r = der.copyOfRange(offset, offset + rLength)
+        offset += rLength
+        require(der[offset++] == 0x02.toByte()) { "Invalid ECDSA signature S." }
+        val sLength = der[offset++].toInt() and 0xff
+        val s = der.copyOfRange(offset, offset + sLength)
+        return fixedUnsigned(BigInteger(1, r), 32) + fixedUnsigned(BigInteger(1, s), 32)
+    }
+
+    private fun requiredPermissions(): Array<String> =
+        if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES)
+        else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+
+    private fun ensureDiscoveryPermission() {
+        val missing = requiredPermissions().filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), permissionRequestCode) else discoverPeers()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == permissionRequestCode) {
+            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) discoverPeers()
+            else publishDiscovery("Nearby devices permission is required for Wi-Fi Direct discovery.", JSONArray())
+        }
+    }
+
+    @Suppress("MissingPermission")
+    private fun discoverPeers() {
+        publishDiscovery("Searching for nearby Wi-Fi Direct devices…", JSONArray())
+        wifiManager.discoverPeers(wifiChannel, object : WifiP2pManager.ActionListener {
+            override fun onSuccess() { publishDiscovery("Discovery started. Keep nearby devices discoverable.", JSONArray()) }
+            override fun onFailure(reason: Int) { publishDiscovery("Discovery could not start (code $reason). Check Wi-Fi and device support.", JSONArray()) }
+        })
+    }
+
+    @Suppress("MissingPermission")
+    private fun requestPeers() {
+        wifiManager.requestPeers(wifiChannel) { peerList ->
+            val peers = JSONArray()
+            peerList.deviceList.forEach { device ->
+                val state = when (device.status) {
+                    WifiP2pDevice.AVAILABLE -> "Available"
+                    WifiP2pDevice.INVITED -> "Invited"
+                    WifiP2pDevice.CONNECTED -> "Connected"
+                    WifiP2pDevice.FAILED -> "Failed"
+                    else -> "Unavailable"
+                }
+                peers.put(JSONObject().put("name", device.deviceName.ifBlank { "Wi-Fi Direct device" }).put("status", state))
+            }
+            publishDiscovery(if (peers.length() == 0) "No nearby peers found. Keep the Mac/peer discoverable and scan again." else "${peers.length()} nearby device(s) found.", peers)
+        }
+    }
+
+    private fun publishDiscovery(status: String, peers: JSONArray) {
+        if (!::webView.isInitialized) return
+        val safeStatus = JSONObject.quote(status)
+        runOnUiThread { webView.evaluateJavascript("window.dtdDiscoveryUpdate($safeStatus,$peers)", null) }
     }
 
     override fun onResume() {
@@ -71,106 +293,47 @@ class MainActivity : Activity() {
             addAction(WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION)
             addAction(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION)
             addAction(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION)
-            addAction(WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION)
         }
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        else registerReceiver(receiver, filter)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(wifiReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(wifiReceiver, filter)
         receiverRegistered = true
     }
 
     override fun onPause() {
-        if (receiverRegistered) { unregisterReceiver(receiver); receiverRegistered = false }
+        if (receiverRegistered) {
+            unregisterReceiver(wifiReceiver)
+            receiverRegistered = false
+        }
         super.onPause()
     }
 
-    private fun requiredPermissions(): Array<String> =
-        if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES)
-        else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
-
-    private fun ensurePermissionsAndDiscover() {
-        val missing = requiredPermissions().filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), permissionRequest) else discover()
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == permissionRequest && grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) discover()
-        else if (requestCode == permissionRequest) status.text = "Nearby devices permission is required for Wi-Fi Direct."
-    }
-
-    @Suppress("MissingPermission")
-    private fun discover() {
-        status.text = "Searching for nearby Wi-Fi Direct peers…"
-        peersContainer.removeAllViews()
-        manager.discoverPeers(channel, object : WifiP2pManager.ActionListener {
-            override fun onSuccess() { status.text = "Wi-Fi Direct discovery started." }
-            override fun onFailure(reason: Int) { status.text = "Discovery could not start (code $reason). Check Wi-Fi and device support." }
-        })
-    }
-
-    @Suppress("MissingPermission")
-    private fun requestPeers() {
-        manager.requestPeers(channel) { peers ->
-            val list = peers.deviceList.toList()
-            peersContainer.removeAllViews()
-            if (list.isEmpty()) {
-                peersContainer.addView(TextView(this).apply { text = "No Wi-Fi Direct peers found. Keep nearby devices discoverable and scan again."; setTextColor(Color.WHITE) })
-            } else {
-                list.forEach { device ->
-                    val state = when (device.status) {
-                        WifiP2pDevice.AVAILABLE -> "Available"
-                        WifiP2pDevice.INVITED -> "Invited"
-                        WifiP2pDevice.CONNECTED -> "Connected"
-                        WifiP2pDevice.FAILED -> "Failed"
-                        else -> "Unavailable"
-                    }
-                    val item = Button(this).apply {
-                        text = "${device.deviceName} · $state\nTap to request direct connection"
-                        isAllCaps = false
-                        setOnClickListener { confirmAndConnect(device) }
-                    }
-                    peersContainer.addView(item)
-                }
+    @Deprecated("Deprecated Android result callback retained for compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != fileRequestCode) return
+        val result = if (resultCode == RESULT_OK && data != null) {
+            val clip = data.clipData
+            when {
+                clip != null -> Array(clip.itemCount) { i -> clip.getItemAt(i).uri }
+                data.data != null -> arrayOf(data.data!!)
+                else -> null
             }
-            status.text = "${list.size} Wi-Fi Direct peer(s) found."
+        } else null
+        fileCallback?.onReceiveValue(result)
+        fileCallback = null
+    }
+
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
+    }
+
+    override fun onDestroy() {
+        fileCallback?.onReceiveValue(null)
+        fileCallback = null
+        if (::webView.isInitialized) {
+            webView.stopLoading()
+            webView.destroy()
         }
-    }
-
-    private fun confirmAndConnect(device: WifiP2pDevice) {
-        AlertDialog.Builder(this)
-            .setTitle("Connect to ${device.deviceName}?")
-            .setMessage("Android will request a Wi-Fi Direct peer connection. Only continue if you recognize this device. This is network-level connection, not yet the app's cryptographic trust pairing.")
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Connect") { _, _ -> connectPeer(device) }
-            .show()
-    }
-
-    @Suppress("MissingPermission")
-    private fun connectPeer(device: WifiP2pDevice) {
-        status.text = "Requesting connection to ${device.deviceName}…"
-        val config = WifiP2pConfig().apply { deviceAddress = device.deviceAddress }
-        manager.connect(channel, config, object : WifiP2pManager.ActionListener {
-            override fun onSuccess() { status.text = "Connection request sent. Waiting for peer approval…" }
-            override fun onFailure(reason: Int) { status.text = "Connection request failed (code $reason)." }
-        })
-    }
-
-    @Suppress("MissingPermission")
-    private fun disconnectPeer() {
-        manager.removeGroup(channel, object : WifiP2pManager.ActionListener {
-            override fun onSuccess() { status.text = "Wi-Fi Direct group disconnected." }
-            override fun onFailure(reason: Int) { status.text = "Disconnect failed or no active group (code $reason)." }
-        })
-    }
-
-    @Suppress("MissingPermission")
-    private fun requestConnectionInfo() {
-        manager.requestConnectionInfo(channel) { info ->
-            if (info.groupFormed) {
-                status.text = if (info.isGroupOwner) "Wi-Fi Direct link active. This phone is group owner." else "Wi-Fi Direct link active. Group owner: ${info.groupOwnerAddress?.hostAddress ?: "connected"}"
-            } else {
-                status.text = "No active Wi-Fi Direct group."
-            }
-        }
+        super.onDestroy()
     }
 }
