@@ -150,6 +150,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun verifyPeerSignature(publicKeyHex: String, challengeHex: String, signatureHex: String): Boolean = try {
+            require(publicKeyHex.length == 130) { "Peer public key must be a 65-byte uncompressed P-256 point." }
+            require(signatureHex.length == 128) { "P-256 signature must contain exactly 64 bytes." }
             val encoded = decodeHex(publicKeyHex)
             require(encoded.size == 65 && encoded[0] == 0x04.toByte()) { "Peer public key must be an uncompressed P-256 point." }
             val params = AlgorithmParameters.getInstance("EC").apply {
@@ -204,7 +206,9 @@ class MainActivity : Activity() {
     }
 
     private fun decodeHex(value: String): ByteArray {
-        require(value.length % 2 == 0) { "Invalid hex challenge." }
+        // Match the desktop bridge: reject oversized data before allocating.
+        require(value.length <= 512) { "Hex input exceeds the 256-byte limit." }
+        require(value.length % 2 == 0) { "Invalid hex input length." }
         return value.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     }
 
