@@ -69,7 +69,7 @@ async function loadCapabilityManifest(){
       row.className="capability-row";
       const copy=document.createElement("div");
       const title=document.createElement("b");
-      title.textContent=String(capability.id||"feature").replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase());
+      title.textContent=String(capability.id||"feature").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
       const detail=document.createElement("small");
       detail.textContent=capability.detail||"No native status details provided.";
       copy.append(title,detail);
