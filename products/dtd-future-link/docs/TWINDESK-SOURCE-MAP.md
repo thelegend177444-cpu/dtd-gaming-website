@@ -23,7 +23,7 @@ A feature is not considered present in DTD merely because a page, button or plac
 
 | TwinDesk area | Upstream locations | DTD destination / current state |
 |---|---|---|
-| Shared wire protocol and capabilities | `shared/protocol.js`, `docs/protocol.md`, `docs/capabilities.md` | New versioned Rust/TypeScript protocol boundary; not implemented |
+| Shared wire protocol and capabilities | `shared/protocol.js`, `docs/protocol.md`, `docs/capabilities.md` | Versioned Rust capability manifest exposed to Tauri desktop and Android WebView; full peer wire/session protocol remains unimplemented |
 | Session, pairing and peer sync | `mac/pairsync.js`, `windows/pairsync.js`, `docs/protocol.md` | Android and desktop P-256 identity primitives only; no authenticated session/trust store |
 | Mesh | `mac/mesh/`, `windows/mesh/`, `docs/mesh.md`, `docs/multi-device.md` | Not implemented |
 | Fast input/KVM | `core/tdfast/`, `mac/ui-cursor.js`, `windows/ui-cursor.js`, platform helpers | Not implemented |
