@@ -122,6 +122,43 @@ class MainActivity : Activity() {
 
     inner class DtdBridge {
         @JavascriptInterface
+        fun getCapabilityManifest(): String {
+            val entries = arrayOf(
+                arrayOf("device_identity", "security", "available", "Android Keystore P-256 identity is present; mutual trust pairing is not implemented."),
+                arrayOf("nearby_discovery", "connectivity", "permission_required", "Wi-Fi Direct peer discovery requires runtime permission and does not authenticate or connect peers."),
+                arrayOf("mutual_pairing", "security", "planned", "Mutual transcript authentication, user confirmation and trusted-device persistence are not implemented."),
+                arrayOf("encrypted_sessions", "security", "planned", "No authenticated encrypted peer session is implemented yet."),
+                arrayOf("auto_reconnect", "connectivity", "planned", "Trusted-peer reconnect and revocation are not implemented."),
+                arrayOf("file_transfer", "sharing", "planned", "The file picker is local UI only; no peer transfer service is active."),
+                arrayOf("transfer_resume", "sharing", "planned", "Chunk resume, integrity verification and transfer history are not implemented."),
+                arrayOf("folder_sharing", "sharing", "planned", "Scoped folder grants and remote browsing are not implemented."),
+                arrayOf("clipboard_sync", "productivity", "planned", "Clipboard synchronization is not implemented."),
+                arrayOf("mesh_sessions", "connectivity", "planned", "Multi-device sessions and routing are not implemented."),
+                arrayOf("keyboard_mouse", "control", "planned", "Cross-device input and emergency stop are not implemented."),
+                arrayOf("screen_streaming", "media", "planned", "Screen capture, consent flow and streaming transport are not implemented."),
+                arrayOf("remote_apps", "control", "planned", "Remote application/window streaming is not implemented."),
+                arrayOf("phone_notifications", "phone", "planned", "Notification access and per-app permissions are not implemented."),
+                arrayOf("calls_messages", "phone", "planned", "Call and messaging integrations require platform permissions and are not implemented."),
+                arrayOf("camera_microphone", "media", "planned", "Camera and microphone sharing with explicit capture consent are not implemented."),
+                arrayOf("plugins", "extensions", "planned", "A permissioned extension runtime and package verification are not implemented."),
+                arrayOf("terminal_wol", "power", "planned", "Terminal integration and Wake-on-LAN are not implemented.")
+            )
+            val capabilities = JSONArray()
+            entries.forEach { item ->
+                capabilities.put(JSONObject()
+                    .put("id", item[0])
+                    .put("group", item[1])
+                    .put("state", item[2])
+                    .put("detail", item[3]))
+            }
+            return JSONObject()
+                .put("protocol_version", 1)
+                .put("platform", "android")
+                .put("capabilities", capabilities)
+                .toString()
+        }
+
+        @JavascriptInterface
         fun getDeviceIdentity(): String = try {
             val identity = loadOrCreateIdentity()
             JSONObject()
